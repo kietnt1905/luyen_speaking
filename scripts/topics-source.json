@@ -1,0 +1,412 @@
+[
+  {
+    "id": 1,
+    "shortTitle": "Ideal Accommodation",
+    "title": "Topic 1: What sort of accommodation would you most like to live in?",
+    "segments": [
+      {
+        "type": "intro",
+        "text": "Good morning teacher. My name is Kiet. Today I would like to talk about my ideal place to live.",
+        "html": "Good morning teacher. My name is Kiet. Today I would like to talk about my ideal place to live."
+      },
+      {
+        "type": "point",
+        "label": "1",
+        "text": "First, I would love to live in a private house with a small garden because it gives me plenty of personal space. I can freely decorate my room and arrange my own workspace.",
+        "html": "<strong>First</strong>, I would love to live in a private house with a small garden because it gives me plenty of personal space. I can freely decorate my room and arrange my own workspace."
+      },
+      {
+        "type": "point",
+        "label": "2",
+        "text": "Second, living in a peaceful neighborhood helps me avoid traffic noise and pollution. After a long day, I can enjoy a quiet environment and sleep much better.",
+        "html": "<strong>Second</strong>, living in a peaceful neighborhood helps me avoid traffic noise and pollution. After a long day, I can enjoy a quiet environment and sleep much better."
+      },
+      {
+        "type": "point",
+        "label": "3",
+        "text": "Furthermore, having a small garden allows me to grow plants and keep fish, which helps me reduce stress effectively.",
+        "html": "<strong>Furthermore</strong>, having a small garden allows me to grow plants and keep fish, <strong>which</strong> helps me reduce stress effectively."
+      },
+      {
+        "type": "point",
+        "label": "4",
+        "text": "Finally, a private house is great when friends visit on weekends. We can cook together and hold small parties without bothering neighbors.",
+        "html": "<strong>Finally</strong>, a private house is great when friends visit on weekends. We can cook together and hold small parties without bothering neighbors."
+      },
+      {
+        "type": "conclusion",
+        "text": "In conclusion, a quiet house with a garden is my dream home because of its freedom and comfort. That is the end of my talk. Thank you for listening.",
+        "html": "<strong>In conclusion</strong>, a quiet house with a garden is my dream home because of its freedom and comfort. That is the end of my talk. Thank you for listening."
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "shortTitle": "Many vs. Close Friends",
+    "title": "Topic 2: Do you prefer to have a lot of friends or just a few close friends?",
+    "segments": [
+      {
+        "type": "intro",
+        "text": "Good morning teacher. My name is Kiet. Today I will share my thoughts on having many friends.",
+        "html": "Good morning teacher. My name is Kiet. Today I will share my thoughts on having many friends."
+      },
+      {
+        "type": "point",
+        "label": "1",
+        "text": "First, I prefer to have a lot of friends because each person brings new experiences and interesting stories. Talking with different people helps me broaden my knowledge about life.",
+        "html": "<strong>First</strong>, I prefer to have a lot of friends because each person brings new experiences and interesting stories. Talking with different people helps me broaden my knowledge about life."
+      },
+      {
+        "type": "point",
+        "label": "2",
+        "text": "Second, having a wide social circle makes my daily life much more exciting. Whenever I want to play sports, drink coffee, or travel, someone is always available.",
+        "html": "<strong>Second</strong>, having a wide social circle makes my daily life much more exciting. Whenever I want to play sports, drink coffee, or travel, someone is always available."
+      },
+      {
+        "type": "point",
+        "label": "3",
+        "text": "Furthermore, making many friends is very useful for my studies and future career. We can share helpful information, exchange skills, and support each other.",
+        "html": "<strong>Furthermore</strong>, making many friends is very useful for my studies and future career. We can share helpful information, exchange skills, and support each other."
+      },
+      {
+        "type": "point",
+        "label": "4",
+        "text": "Finally, meeting different people helps me improve my communication skills and become more confident, which is essential for young people today.",
+        "html": "<strong>Finally</strong>, meeting different people helps me improve my communication skills and become more confident, <strong>which</strong> is essential for young people today."
+      },
+      {
+        "type": "conclusion",
+        "text": "In short, I enjoy having many friends to live an active and meaningful life. That is the end of my talk. Thank you for listening.",
+        "html": "<strong>In short</strong>, I enjoy having many friends to live an active and meaningful life. That is the end of my talk. Thank you for listening."
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "shortTitle": "Favorite Weather",
+    "title": "Topic 3: What kind of weather do you like?",
+    "segments": [
+      {
+        "type": "intro",
+        "text": "Good morning teacher. My name is Kiet. Today I would like to talk about my favorite weather.",
+        "html": "Good morning teacher. My name is Kiet. Today I would like to talk about my favorite weather."
+      },
+      {
+        "type": "point",
+        "label": "1",
+        "text": "First, my favorite kind of weather is warm and sunny. Bright sunshine always puts me in a good mood and makes me feel full of positive energy.",
+        "html": "<strong>First</strong>, my favorite kind of weather is warm and sunny. Bright sunshine always puts me in a good mood and makes me feel full of positive energy."
+      },
+      {
+        "type": "point",
+        "label": "2",
+        "text": "Second, sunny weather is ideal for outdoor activities and travel. I can go for a motorbike ride, take photos, or hang out with friends without worrying about rain.",
+        "html": "<strong>Second</strong>, sunny weather is ideal for outdoor activities and travel. I can go for a motorbike ride, take photos, or hang out with friends without worrying about rain."
+      },
+      {
+        "type": "point",
+        "label": "3",
+        "text": "Furthermore, I love the lively summer atmosphere. Everything looks brighter and clearer, which inspires me to stay active and productive every day.",
+        "html": "<strong>Furthermore</strong>, I love the lively summer atmosphere. Everything looks brighter and clearer, <strong>which</strong> inspires me to stay active and productive every day."
+      },
+      {
+        "type": "point",
+        "label": "4",
+        "text": "Finally, it is very convenient to travel and dry clothes quickly in sunny weather. I do not have to carry a raincoat everywhere.",
+        "html": "<strong>Finally</strong>, it is very convenient to travel and dry clothes quickly in sunny weather. I do not have to carry a raincoat everywhere."
+      },
+      {
+        "type": "conclusion",
+        "text": "In conclusion, warm and sunny weather makes my life much more vibrant and enjoyable. That is the end of my talk. Thank you for listening.",
+        "html": "<strong>In conclusion</strong>, warm and sunny weather makes my life much more vibrant and enjoyable. That is the end of my talk. Thank you for listening."
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "shortTitle": "Favorite Celebrity",
+    "title": "Topic 4: Who is your favorite celebrity in your country?",
+    "segments": [
+      {
+        "type": "intro",
+        "text": "Good morning teacher. My name is Kiet. Today I will talk about my favorite celebrity in Vietnam.",
+        "html": "Good morning teacher. My name is Kiet. Today I will talk about my favorite celebrity in Vietnam."
+      },
+      {
+        "type": "point",
+        "label": "1",
+        "text": "First, the star I admire most is Son Tung MTP, who is a famous singer and songwriter in my country.",
+        "html": "<strong>First</strong>, the star I admire most is <strong>Son Tung MTP, who</strong> is a famous singer and songwriter in my country."
+      },
+      {
+        "type": "point",
+        "label": "2",
+        "text": "Second, I love his creativity in music. He writes his own songs with modern melodies, and his music always puts me in a good mood.",
+        "html": "<strong>Second</strong>, I love his <strong>creativity in music</strong>. He writes his own songs with modern melodies, and his music always puts me in a good mood."
+      },
+      {
+        "type": "point",
+        "label": "3",
+        "text": "Furthermore, he is a great inspiration to young people. He started from a small hometown and worked hard to build his own company.",
+        "html": "<strong>Furthermore</strong>, he is a <strong>great inspiration</strong> to young people. He started from a small hometown and worked hard to build his own company."
+      },
+      {
+        "type": "point",
+        "label": "4",
+        "text": "Finally, I respect him for his kind heart. He often does charity work to support poor students, which makes his fans very proud.",
+        "html": "<strong>Finally</strong>, I respect him for his <strong>kind heart</strong>. He often does charity work to support poor students, <strong>which</strong> makes his fans very proud."
+      },
+      {
+        "type": "conclusion",
+        "text": "In conclusion, Son Tung MTP is my idol because of his talent and inspiring journey. That is the end of my talk. Thank you for listening.",
+        "html": "<strong>In conclusion</strong>, Son Tung MTP is my idol because of his talent and inspiring journey. That is the end of my talk. Thank you for listening."
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "shortTitle": "Popular TV Programs",
+    "title": "Topic 5: What television programs are popular in your country?",
+    "segments": [
+      {
+        "type": "intro",
+        "text": "Good morning teacher. My name is Kiet. Today I will talk about popular television programs in my country.",
+        "html": "Good morning teacher. My name is Kiet. Today I will talk about popular television programs in my country."
+      },
+      {
+        "type": "point",
+        "label": "1",
+        "text": "First, sports programs are extremely popular, especially football matches. Many people love cheering for our national team with their friends and family.",
+        "html": "<strong>First, sports programs</strong> are extremely popular, especially football matches. Many people love cheering for our national team with their friends and family."
+      },
+      {
+        "type": "point",
+        "label": "2",
+        "text": "Second, comedy shows attract a large audience because they bring laughter and help viewers forget about daily stress after work.",
+        "html": "<strong>Second, comedy shows</strong> attract a large audience because they bring laughter and help viewers forget about daily stress after work."
+      },
+      {
+        "type": "point",
+        "label": "3",
+        "text": "Furthermore, travel and food shows are very well-liked. They introduce delicious local dishes and beautiful destinations across Vietnam.",
+        "html": "<strong>Furthermore, travel and food shows</strong> are very well-liked. They introduce delicious local dishes and beautiful destinations across Vietnam."
+      },
+      {
+        "type": "point",
+        "label": "4",
+        "text": "Finally, documentaries about science and nature are also popular, which helps people broaden their knowledge about the world.",
+        "html": "<strong>Finally, documentaries</strong> about science and nature are also popular, <strong>which</strong> helps people broaden their knowledge about the world."
+      },
+      {
+        "type": "conclusion",
+        "text": "In conclusion, Vietnamese television offers many interesting programs for different ages. That is the end of my talk. Thank you for listening.",
+        "html": "<strong>In conclusion</strong>, Vietnamese television offers many interesting programs for different ages. That is the end of my talk. Thank you for listening."
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "shortTitle": "Balanced Diet",
+    "title": "Topic 6: Do you think you have a balanced diet?",
+    "segments": [
+      {
+        "type": "intro",
+        "text": "Good morning teacher. My name is Kiet. Today I will talk about my daily diet.",
+        "html": "Good morning teacher. My name is Kiet. Today I will talk about my daily diet."
+      },
+      {
+        "type": "point",
+        "label": "1",
+        "text": "First, I honestly think my diet is not very balanced right now. Because I am busy with studying, I often eat quick meals like instant noodles or fast food.",
+        "html": "<strong>First</strong>, I honestly think my diet is <strong>not very balanced</strong> right now. Because I am busy with studying, I often eat quick meals like instant noodles or fast food."
+      },
+      {
+        "type": "point",
+        "label": "2",
+        "text": "Second, I usually skip breakfast when I wake up late, so I sometimes feel tired and lack energy in the morning.",
+        "html": "<strong>Second</strong>, I usually <strong>skip breakfast</strong> when I wake up late, so I sometimes feel tired and lack energy in the morning."
+      },
+      {
+        "type": "point",
+        "label": "3",
+        "text": "Furthermore, I have a sweet tooth and often drink milk tea or soft drinks instead of fresh fruit juice.",
+        "html": "<strong>Furthermore</strong>, I have a sweet tooth and often drink <strong>milk tea</strong> or soft drinks instead of fresh fruit juice."
+      },
+      {
+        "type": "point",
+        "label": "4",
+        "text": "Finally, I know this habit is unhealthy, so I am trying to eat more green vegetables and drink more water, which will help me stay fit.",
+        "html": "<strong>Finally</strong>, I know this habit is unhealthy, so I am trying to eat more <strong>green vegetables</strong> and drink more water, <strong>which</strong> will help me stay fit."
+      },
+      {
+        "type": "conclusion",
+        "text": "In conclusion, my diet needs improvement, and I am working hard to build healthier eating habits. That is the end of my talk. Thank you for listening.",
+        "html": "<strong>In conclusion</strong>, my diet needs improvement, and I am working hard to build healthier eating habits. That is the end of my talk. Thank you for listening."
+      }
+    ]
+  },
+  {
+    "id": 7,
+    "shortTitle": "Interesting Job",
+    "title": "Topic 7: What do you think makes a job interesting?",
+    "segments": [
+      {
+        "type": "intro",
+        "text": "Good morning teacher. My name is Kiet. Today I will talk about what makes a job interesting.",
+        "html": "Good morning teacher. My name is Kiet. Today I will talk about what makes a job interesting."
+      },
+      {
+        "type": "point",
+        "label": "1",
+        "text": "First, I think a job is exciting when it allows you to be creative. Being free to share new ideas makes daily tasks much more enjoyable.",
+        "html": "<strong>First</strong>, I think a job is exciting when it allows you to be <strong>creative</strong>. Being free to share new ideas makes daily tasks much more enjoyable."
+      },
+      {
+        "type": "point",
+        "label": "2",
+        "text": "Second, flexible working hours are very important. Having a good balance between work and personal life helps employees avoid stress.",
+        "html": "<strong>Second, flexible working hours</strong> are very important. Having a good balance between work and personal life helps employees avoid stress."
+      },
+      {
+        "type": "point",
+        "label": "3",
+        "text": "Furthermore, a supportive manager makes a big difference. When a leader listens and gives helpful advice, workers feel respected and motivated.",
+        "html": "<strong>Furthermore</strong>, a <strong>supportive manager</strong> makes a big difference. When a leader listens and gives helpful advice, workers feel respected and motivated."
+      },
+      {
+        "type": "point",
+        "label": "4",
+        "text": "Finally, a job becomes interesting when there are clear opportunities for promotion, which encourages people to try their best every day.",
+        "html": "<strong>Finally</strong>, a job becomes interesting when there are clear <strong>opportunities for promotion, which</strong> encourages people to try their best every day."
+      },
+      {
+        "type": "conclusion",
+        "text": "In conclusion, creativity, flexibility, and good leadership are the key factors that make a job interesting. That is the end of my talk. Thank you for listening.",
+        "html": "<strong>In conclusion</strong>, creativity, flexibility, and good leadership are the key factors that make a job interesting. That is the end of my talk. Thank you for listening."
+      }
+    ]
+  },
+  {
+    "id": 8,
+    "shortTitle": "New Skill to Learn",
+    "title": "Topic 8: What's something new you want to study or develop?",
+    "segments": [
+      {
+        "type": "intro",
+        "text": "Good morning teacher. My name is Kiet. Today I will talk about a new skill I want to develop.",
+        "html": "Good morning teacher. My name is Kiet. Today I will talk about a new skill I want to develop."
+      },
+      {
+        "type": "point",
+        "label": "1",
+        "text": "First, I really want to learn photography and video editing. It is a very useful and popular digital skill in modern life.",
+        "html": "<strong>First</strong>, I really want to learn <strong>photography and video editing</strong>. It is a very useful and popular digital skill in modern life."
+      },
+      {
+        "type": "point",
+        "label": "2",
+        "text": "Second, knowing how to edit videos helps me create attractive content for social media, which can support my future career.",
+        "html": "<strong>Second</strong>, knowing how to edit videos helps me <strong>create attractive content</strong> for social media, which can support my future career."
+      },
+      {
+        "type": "point",
+        "label": "3",
+        "text": "Furthermore, I love taking photos of landscapes and daily moments. Learning this skill allows me to save beautiful memories with my family and friends.",
+        "html": "<strong>Furthermore</strong>, I love taking photos of landscapes and daily moments. Learning this skill allows me to <strong>save beautiful memories</strong> with my family and friends."
+      },
+      {
+        "type": "point",
+        "label": "4",
+        "text": "Finally, practicing design and editing is a great way to express my creativity and relax after stressful hours of studying.",
+        "html": "<strong>Finally</strong>, practicing design and editing is a great way to <strong>express my creativity</strong> and relax after stressful hours of studying."
+      },
+      {
+        "type": "conclusion",
+        "text": "In conclusion, photography and video editing is my goal because it is both practical and enjoyable. That is the end of my talk. Thank you for listening.",
+        "html": "<strong>In conclusion</strong>, photography and video editing is my goal because it is both practical and enjoyable. That is the end of my talk. Thank you for listening."
+      }
+    ]
+  },
+  {
+    "id": 9,
+    "shortTitle": "Holiday Preference",
+    "title": "Topic 9: Do you prefer to travel or stay at home during holiday periods? Why?",
+    "segments": [
+      {
+        "type": "intro",
+        "text": "Good morning teacher. My name is Kiet. Today I will talk about my preference during holidays.",
+        "html": "Good morning teacher. My name is Kiet. Today I will talk about my preference during holidays."
+      },
+      {
+        "type": "point",
+        "label": "1",
+        "text": "First, I prefer to stay at home during holiday periods because tourist places are often too crowded and noisy. Staying home helps me avoid long traffic jams.",
+        "html": "<strong>First</strong>, I prefer to <strong>stay at home</strong> during holiday periods because tourist places are often too crowded and noisy. Staying home helps me avoid long traffic jams."
+      },
+      {
+        "type": "point",
+        "label": "2",
+        "text": "Second, relaxing at home allows me to save a lot of money on hotels, tickets, and expensive restaurants.",
+        "html": "<strong>Second</strong>, relaxing at home allows me to <strong>save a lot of money</strong> on hotels, tickets, and expensive restaurants."
+      },
+      {
+        "type": "point",
+        "label": "3",
+        "text": "Furthermore, I can use this free time to recharge my energy by sleeping enough, watching movies, or playing video games.",
+        "html": "<strong>Furthermore</strong>, I can use this free time to <strong>recharge my energy</strong> by sleeping enough, watching movies, or playing video games."
+      },
+      {
+        "type": "point",
+        "label": "4",
+        "text": "Finally, staying at home gives me a chance to cook and have cozy family meals, which makes our relationship much closer.",
+        "html": "<strong>Finally</strong>, staying at home gives me a chance to cook and have <strong>cozy family meals, which</strong> makes our relationship much closer."
+      },
+      {
+        "type": "conclusion",
+        "text": "In conclusion, I choose to stay at home during holidays because it is peaceful, economical, and comfortable. That is the end of my talk. Thank you for listening.",
+        "html": "<strong>In conclusion</strong>, I choose to stay at home during holidays because it is peaceful, economical, and comfortable. That is the end of my talk. Thank you for listening."
+      }
+    ]
+  },
+  {
+    "id": 10,
+    "shortTitle": "Team vs. Individual Sports",
+    "title": "Topic 10: Do you prefer team sports or individual sports?",
+    "segments": [
+      {
+        "type": "intro",
+        "text": "Good morning teacher. My name is Kiet. Today I will talk about my favorite type of sports.",
+        "html": "Good morning teacher. My name is Kiet. Today I will talk about my favorite type of sports."
+      },
+      {
+        "type": "point",
+        "label": "1",
+        "text": "First, I prefer individual sports, especially running and swimming. I can practice whenever I have free time without waiting for other people.",
+        "html": "<strong>First</strong>, I prefer <strong>individual sports</strong>, especially running and swimming. I can practice whenever I have free time without waiting for other people."
+      },
+      {
+        "type": "point",
+        "label": "2",
+        "text": "Second, individual sports allow me to focus on my own goals. I can easily control my speed and track my personal progress every week.",
+        "html": "<strong>Second</strong>, individual sports allow me to <strong>focus on my own goals</strong>. I can easily control my speed and track my personal progress every week."
+      },
+      {
+        "type": "point",
+        "label": "3",
+        "text": "Furthermore, exercising alone is a wonderful way to clear my mind and enjoy peaceful moments after a noisy day at school.",
+        "html": "<strong>Furthermore</strong>, exercising alone is a wonderful way to <strong>clear my mind</strong> and enjoy peaceful moments after a noisy day at school."
+      },
+      {
+        "type": "point",
+        "label": "4",
+        "text": "Finally, these sports have a lower risk of injury compared to contact sports, which helps me stay healthy safely.",
+        "html": "<strong>Finally</strong>, these sports have a <strong>lower risk of injury</strong> compared to contact sports, <strong>which</strong> helps me stay healthy safely."
+      },
+      {
+        "type": "conclusion",
+        "text": "In conclusion, I like individual sports more than team sports because of their flexibility and freedom. That is the end of my talk. Thank you for listening.",
+        "html": "<strong>In conclusion</strong>, I like individual sports more than team sports because of their flexibility and freedom. That is the end of my talk. Thank you for listening."
+      }
+    ]
+  }
+]
