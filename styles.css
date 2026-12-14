@@ -422,6 +422,7 @@ button {
   border-radius: var(--radius-md);
   background: var(--surface);
   border: 1.5px solid var(--border);
+  cursor: pointer;
   transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
 }
 
@@ -454,6 +455,7 @@ button {
   display: grid;
   place-items: center;
   flex-shrink: 0;
+  transition: background 0.15s ease, color 0.15s ease;
 }
 
 .segment-block.active-segment .point-badge {
@@ -477,31 +479,48 @@ button {
 
 .sentence-span {
   display: inline;
-  padding: 2px 4px;
+  padding: 2px 3px;
   margin: 0 -2px;
   border-radius: 6px;
-  cursor: pointer;
-  transition: background 0.16s ease, color 0.16s ease, filter 0.2s ease;
-}
-
-.sentence-span:hover {
-  background: var(--surface-hover);
+  transition: background 0.16s ease, filter 0.2s ease;
 }
 
 .sentence-span.active {
-  background: var(--sentence-active-bg);
-  color: var(--sentence-active-text);
+  background: color-mix(in srgb, var(--sentence-active-bg) 55%, transparent);
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }
 
-.sentence-span strong {
+.word-span {
+  display: inline;
+  padding: 1px 3px;
+  margin: 0 -1px;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background 0.1s ease, color 0.1s ease;
+}
+
+.word-span:hover {
+  background: var(--surface-hover);
+}
+
+.word-span.active-word {
+  background: var(--accent);
+  color: #ffffff;
+  box-shadow: 0 1px 4px rgba(37, 99, 235, 0.28);
+}
+
+.word-span strong {
   font-weight: 700;
   color: var(--accent-dark);
 }
 
-[data-theme="dark"] .sentence-span strong {
+[data-theme="dark"] .word-span strong {
   color: #93c5fd;
+}
+
+.word-span.active-word strong {
+  color: #ffffff;
 }
 
 /* Blur listening mode */

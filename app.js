@@ -14,13 +14,24 @@
     { id: "auto-next", label: "Tự chuyển" },
   ];
 
-  // Load saved state
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) return JSON.parse(raw);
     } catch (_) {}
     return {};
+  }
+
+  function clamp(val, min, max) {
+    return Math.min(Math.max(val, min), max);
+  }
+
+  function formatTime(sec) {
+    if (!Number.isFinite(sec) || sec < 0) return "0:00";
+    const total = Math.floor(sec);
+    const m = Math.floor(total / 60);
+    const s = total % 60;
+    return `${m}:${s < 10 ? "0" : ""}${s}`;
   }
 
   const saved = loadState();
@@ -35,6 +46,7 @@
     loopMode: LOOP_MODES.some((m) => m.id === saved.loopMode) ? saved.loopMode : "off",
     doneIds: Array.isArray(saved.doneIds) ? saved.doneIds : [],
     activeSentenceIdx: -1,
+    activeWordIdx: -1,
     lockedSentenceIdx: 0,
     isSeeking: false,
   };
@@ -56,18 +68,6 @@
         })
       );
     } catch (_) {}
-  }
-
-  function clamp(val, min, max) {
-    return Math.min(Math.max(val, min), max);
-  }
-
-  function formatTime(sec) {
-    if (!Number.isFinite(sec) || sec < 0) return "0:00";
-    const total = Math.floor(sec);
-    const m = Math.floor(total / 60);
-    const s = total % 60;
-    return `${m}:${s < 10 ? "0" : ""}${s}`;
   }
 
   // DOM References
@@ -112,12 +112,24 @@
   const sheetList = document.getElementById("sheetList");
 
   let flatSentences = [];
+  let flatWords = [];
   let sentenceNodes = [];
+  let wordNodes = [];
   let segmentNodes = [];
   let rafId = null;
+  let pendingSeekTime = null;
+  let pendingAutoPlay = false;
 
   function currentTopic() {
     return DATA.topics[state.topicIndex];
+  }
+
+  function getWordTiming(word) {
+    const pair = word?.t?.[state.voice];
+    if (Array.isArray(pair) && pair.length >= 2) {
+      return { start: pair[0], end: pair[1] };
+    }
+    return null;
   }
 
   function applyTheme() {
@@ -138,8 +150,8 @@
     blurToggleBtn.setAttribute("aria-pressed", String(state.blurred));
     blurToggleLabel.textContent = state.blurred ? "Hiện chữ" : "Ẩn chữ";
     helperHint.textContent = state.blurred
-      ? "Đang ẩn chữ để luyện nghe. Chạm vào câu bị mờ để xem & nghe lại câu đó."
-      : "Chạm vào bất kỳ câu nào để nghe lại ngay câu đó.";
+      ? "Đang ẩn chữ để luyện nghe. Chạm vào bất kỳ chỗ nào bị mờ để hiện câu & đọc ngay từ đó."
+      : "Chạm vào bất kỳ từ hoặc đoạn nào để đọc ngay tại vị trí đó.";
   }
 
   function applySpeedUI() {
@@ -239,7 +251,9 @@
 
     transcriptEl.innerHTML = "";
     flatSentences = [];
+    flatWords = [];
     sentenceNodes = [];
+    wordNodes = [];
     segmentNodes = [];
 
     topic.segments.forEach((seg, segIdx) => {
@@ -252,6 +266,7 @@
         const badge = document.createElement("div");
         badge.className = "point-badge";
         badge.textContent = seg.label || String(segIdx);
+        badge.title = "Nhấn để đọc từ ý này";
         block.appendChild(badge);
 
         const bodyWrap = document.createElement("div");
@@ -268,28 +283,56 @@
       p.className = "segment-text";
 
       seg.sentences.forEach((sent, idxInSeg) => {
-        const flatIdx = flatSentences.length;
-        flatSentences.push({ ...sent, flatIdx, segIdx });
+        const flatSentIdx = flatSentences.length;
+        const firstWordIdx = flatWords.length;
 
-        const span = document.createElement("span");
-        span.className = "sentence-span";
-        span.dataset.sentenceIndex = String(flatIdx);
-        span.setAttribute("role", "button");
-        span.setAttribute("tabindex", "0");
-        span.innerHTML = sent.html;
-        span.addEventListener("keydown", (e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            if (state.blurred) span.classList.add("revealed");
-            playSentence(flatIdx, true);
+        const sentSpan = document.createElement("span");
+        sentSpan.className = "sentence-span";
+        sentSpan.dataset.sentenceIndex = String(flatSentIdx);
+
+        const wordsList = Array.isArray(sent.words) ? sent.words : [];
+        wordsList.forEach((w, wIdxInSent) => {
+          const flatWordIdx = flatWords.length;
+          flatWords.push({
+            ...w,
+            wordIdx: flatWordIdx,
+            sentIdx: flatSentIdx,
+            segIdx,
+          });
+
+          const wordSpan = document.createElement("span");
+          wordSpan.className = "word-span";
+          wordSpan.dataset.wordIndex = String(flatWordIdx);
+          wordSpan.setAttribute("role", "button");
+          wordSpan.setAttribute("tabindex", "0");
+          wordSpan.innerHTML = w.html;
+          wordSpan.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              if (state.blurred) sentSpan.classList.add("revealed");
+              playFromWord(flatWordIdx, true);
+            }
+          });
+
+          sentSpan.appendChild(wordSpan);
+          if (wIdxInSent < wordsList.length - 1) {
+            sentSpan.appendChild(document.createTextNode(" "));
           }
+          wordNodes.push(wordSpan);
         });
 
-        p.appendChild(span);
+        flatSentences.push({
+          ...sent,
+          flatIdx: flatSentIdx,
+          segIdx,
+          firstWordIdx,
+        });
+
+        p.appendChild(sentSpan);
         if (idxInSeg < seg.sentences.length - 1) {
           p.appendChild(document.createTextNode(" "));
         }
-        sentenceNodes.push(span);
+        sentenceNodes.push(sentSpan);
       });
 
       contentContainer.appendChild(p);
@@ -298,15 +341,17 @@
     });
 
     state.activeSentenceIdx = -1;
+    state.activeWordIdx = -1;
     state.lockedSentenceIdx = 0;
   }
 
-  function loadAudioForCurrentTopic({ autoplay = false, startAtSentence = null } = {}) {
+  function loadAudioForCurrentTopic({ autoplay = false, startAtWord = null } = {}) {
     const topic = currentTopic();
     const src = topic.audio[state.voice];
     const expectedDur = topic.duration?.[state.voice] || 0;
 
     pendingSeekTime = null;
+    pendingAutoPlay = false;
     audio.pause();
     audio.src = src;
     audio.load();
@@ -318,23 +363,18 @@
     seekSlider.value = "0";
     updatePlayButton(false);
 
-    const jumpAfterReady = () => {
-      if (startAtSentence !== null && flatSentences[startAtSentence]) {
-        const timing = flatSentences[startAtSentence].timings[state.voice];
-        if (timing) {
-          audio.currentTime = timing.start;
-          state.lockedSentenceIdx = startAtSentence;
-          highlightSentence(startAtSentence, false);
-        }
+    if (startAtWord !== null && flatWords[startAtWord]) {
+      const timing = getWordTiming(flatWords[startAtWord]);
+      if (timing) {
+        pendingSeekTime = timing.start;
+        pendingAutoPlay = autoplay;
+        state.lockedSentenceIdx = flatWords[startAtWord].sentIdx;
+        highlightPosition(startAtWord, flatWords[startAtWord].sentIdx, false);
+        currentTimeLabel.textContent = formatTime(timing.start);
+        seekSlider.value = String(timing.start);
       }
-      applySpeedUI();
-      if (autoplay) {
-        audio.play().catch(() => {});
-      }
-    };
-
-    if (startAtSentence !== null || autoplay) {
-      audio.addEventListener("loadedmetadata", jumpAfterReady, { once: true });
+    } else if (autoplay) {
+      pendingAutoPlay = true;
     }
 
     updateMediaSession();
@@ -346,50 +386,73 @@
     renderTopicStrip();
     renderTranscript();
     loadAudioForCurrentTopic({ autoplay });
+    if (autoplay) {
+      audio.play().catch(() => {});
+    }
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  function findSentenceAtTime(t) {
-    if (flatSentences.length === 0) return -1;
-    for (let i = 0; i < flatSentences.length; i++) {
-      const timing = flatSentences[i].timings[state.voice];
-      if (!timing) continue;
-      if (t >= timing.start - 0.04 && t <= timing.end + 0.08) {
-        return i;
+  function findWordAtTime(t) {
+    if (flatWords.length === 0) return -1;
+    // Fast binary search for the last word whose start <= t + 0.04
+    let lo = 0;
+    let hi = flatWords.length - 1;
+    let best = 0;
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1;
+      const timing = getWordTiming(flatWords[mid]);
+      if (!timing) break;
+      if (timing.start <= t + 0.04) {
+        best = mid;
+        lo = mid + 1;
+      } else {
+        hi = mid - 1;
       }
     }
-    // If inside a pause gap between sentences, keep the sentence we're approaching or just finished
-    for (let i = flatSentences.length - 1; i >= 0; i--) {
-      const timing = flatSentences[i].timings[state.voice];
-      if (timing && t >= timing.start) return i;
+    return best;
+  }
+
+  function findSentenceAtTime(t) {
+    const wIdx = findWordAtTime(t);
+    if (wIdx >= 0 && flatWords[wIdx]) {
+      return flatWords[wIdx].sentIdx;
     }
     return 0;
   }
 
-  function highlightSentence(idx, allowScroll = true) {
-    if (idx === state.activeSentenceIdx) return;
-
-    if (state.activeSentenceIdx >= 0 && sentenceNodes[state.activeSentenceIdx]) {
-      sentenceNodes[state.activeSentenceIdx].classList.remove("active");
-    }
-    segmentNodes.forEach((node) => node.classList.remove("active-segment"));
-
-    state.activeSentenceIdx = idx;
-    if (idx >= 0 && sentenceNodes[idx]) {
-      const span = sentenceNodes[idx];
-      span.classList.add("active");
-      const segIdx = flatSentences[idx].segIdx;
-      if (segmentNodes[segIdx]) {
-        segmentNodes[segIdx].classList.add("active-segment");
+  function highlightPosition(wordIdx, sentIdx, allowScroll = true) {
+    // Update active word highlight
+    if (wordIdx !== state.activeWordIdx) {
+      if (state.activeWordIdx >= 0 && wordNodes[state.activeWordIdx]) {
+        wordNodes[state.activeWordIdx].classList.remove("active-word");
       }
-      if (allowScroll && state.autoScroll) {
-        span.scrollIntoView({ behavior: "smooth", block: "center" });
+      state.activeWordIdx = wordIdx;
+      if (wordIdx >= 0 && wordNodes[wordIdx]) {
+        wordNodes[wordIdx].classList.add("active-word");
+      }
+    }
+
+    // Update active sentence & segment highlight
+    if (sentIdx !== state.activeSentenceIdx) {
+      if (state.activeSentenceIdx >= 0 && sentenceNodes[state.activeSentenceIdx]) {
+        sentenceNodes[state.activeSentenceIdx].classList.remove("active");
+      }
+      segmentNodes.forEach((node) => node.classList.remove("active-segment"));
+
+      state.activeSentenceIdx = sentIdx;
+      if (sentIdx >= 0 && sentenceNodes[sentIdx]) {
+        const span = sentenceNodes[sentIdx];
+        span.classList.add("active");
+        const segIdx = flatSentences[sentIdx].segIdx;
+        if (segmentNodes[segIdx]) {
+          segmentNodes[segIdx].classList.add("active-segment");
+        }
+        if (allowScroll && state.autoScroll) {
+          span.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
       }
     }
   }
-
-  let pendingSeekTime = null;
-  let pendingAutoPlay = false;
 
   function seekAudioSafely(targetTime, autoplayAfter = false) {
     const safeTime = Math.max(0, Number(targetTime) || 0);
@@ -403,26 +466,56 @@
     } else {
       pendingSeekTime = safeTime;
       pendingAutoPlay = autoplayAfter;
+      // Call play() synchronously inside user gesture so iOS Safari unlocks audio immediately
       if (autoplayAfter) {
         audio.play().catch(() => {});
       }
     }
   }
 
-  function playSentence(idx, forcePlay = true) {
-    if (!flatSentences[idx]) return;
-    const timing = flatSentences[idx].timings[state.voice];
+  function playFromWord(wordIdx, forcePlay = true) {
+    const word = flatWords[wordIdx];
+    if (!word) return;
+    const timing = getWordTiming(word);
     if (!timing) return;
 
-    state.lockedSentenceIdx = idx;
-    highlightSentence(idx, true);
+    state.lockedSentenceIdx = word.sentIdx;
+    highlightPosition(wordIdx, word.sentIdx, false);
     applySpeedUI();
 
-    // Update slider immediately for crisp visual feedback
     currentTimeLabel.textContent = formatTime(timing.start);
     seekSlider.value = String(timing.start);
 
     seekAudioSafely(timing.start, forcePlay);
+  }
+
+  function playSentence(sentIdx, forcePlay = true) {
+    const sent = flatSentences[sentIdx];
+    if (!sent) return;
+    playFromWord(sent.firstWordIdx, forcePlay);
+    if (state.autoScroll && sentenceNodes[sentIdx]) {
+      sentenceNodes[sentIdx].scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }
+
+  function findNearestWordInContainer(container, clientX, clientY) {
+    const spans = container.querySelectorAll(".word-span");
+    let bestIdx = -1;
+    let bestDist = Infinity;
+
+    for (const sp of spans) {
+      const rect = sp.getBoundingClientRect();
+      // Clamp point to word rect to measure distance
+      const dx = clientX < rect.left ? rect.left - clientX : clientX > rect.right ? clientX - rect.right : 0;
+      const dy = clientY < rect.top ? rect.top - clientY : clientY > rect.bottom ? clientY - rect.bottom : 0;
+      // Weight vertical distance heavier so taps always pick a word on the same line
+      const dist = dx * dx + (dy * 4) * (dy * 4);
+      if (dist < bestDist) {
+        bestDist = dist;
+        bestIdx = Number(sp.dataset.wordIndex);
+      }
+    }
+    return bestIdx;
   }
 
   function updateSeekDisplay() {
@@ -449,20 +542,20 @@
       if (!audio.seeking && pendingSeekTime === null) {
         const t = audio.currentTime;
 
-        // Sentence loop check
         if (state.loopMode === "sentence") {
           const locked = flatSentences[state.lockedSentenceIdx];
-          const timing = locked?.timings[state.voice];
-          if (timing && t >= timing.end + 0.06) {
+          const timing = locked?.timings?.[state.voice];
+          if (timing && t >= timing.end + 0.08) {
             audio.currentTime = timing.start;
           }
         }
 
-        const idx = findSentenceAtTime(audio.currentTime);
-        if (state.loopMode !== "sentence" && idx >= 0) {
-          state.lockedSentenceIdx = idx;
+        const wIdx = findWordAtTime(audio.currentTime);
+        const sIdx = wIdx >= 0 && flatWords[wIdx] ? flatWords[wIdx].sentIdx : 0;
+        if (state.loopMode !== "sentence" && sIdx >= 0) {
+          state.lockedSentenceIdx = sIdx;
         }
-        highlightSentence(idx, true);
+        highlightPosition(wIdx, sIdx, true);
         updateSeekDisplay();
       }
 
@@ -539,19 +632,29 @@
   }
 
   // Audio Events
-  audio.addEventListener("loadedmetadata", () => {
-    if (pendingSeekTime !== null) {
+  function applyPendingSeekIfReady() {
+    if (pendingSeekTime !== null && audio.readyState >= 1) {
       const t = pendingSeekTime;
       const shouldPlay = pendingAutoPlay;
       pendingSeekTime = null;
       pendingAutoPlay = false;
       audio.currentTime = t;
+      applySpeedUI();
+      updateSeekDisplay();
       if (shouldPlay && audio.paused) {
         audio.play().catch(() => {});
       }
     }
+  }
+
+  audio.addEventListener("loadedmetadata", () => {
+    applyPendingSeekIfReady();
     applySpeedUI();
     updateSeekDisplay();
+  });
+
+  audio.addEventListener("canplay", () => {
+    applyPendingSeekIfReady();
   });
 
   audio.addEventListener("play", () => {
@@ -586,44 +689,78 @@
   audio.addEventListener("timeupdate", () => {
     if (audio.paused && !audio.seeking && pendingSeekTime === null) {
       updateSeekDisplay();
-      const idx = findSentenceAtTime(audio.currentTime);
-      if (idx >= 0) highlightSentence(idx, false);
+      const wIdx = findWordAtTime(audio.currentTime);
+      const sIdx = wIdx >= 0 && flatWords[wIdx] ? flatWords[wIdx].sentIdx : 0;
+      if (wIdx >= 0) highlightPosition(wIdx, sIdx, false);
     }
   });
 
-  // Event delegation for clicking any sentence in transcript
+  // Tap ANYWHERE in transcript -> jump to that exact word & play immediately!
   transcriptEl.addEventListener("click", (e) => {
-    const span = e.target.closest(".sentence-span");
-    if (!span) return;
-    const flatIdx = Number(span.dataset.sentenceIndex);
-    if (!Number.isFinite(flatIdx)) return;
-    if (state.blurred) {
-      span.classList.add("revealed");
+    // 1. Direct tap on a word
+    const wordSpan = e.target.closest(".word-span");
+    if (wordSpan) {
+      const wIdx = Number(wordSpan.dataset.wordIndex);
+      if (Number.isFinite(wIdx)) {
+        if (state.blurred) {
+          const parentSent = wordSpan.closest(".sentence-span");
+          if (parentSent) parentSent.classList.add("revealed");
+        }
+        playFromWord(wIdx, true);
+        return;
+      }
     }
-    playSentence(flatIdx, true);
+
+    // 2. Tap on whitespace inside a sentence -> play from closest word in that sentence
+    const sentSpan = e.target.closest(".sentence-span");
+    if (sentSpan) {
+      if (state.blurred) sentSpan.classList.add("revealed");
+      const nearest = findNearestWordInContainer(sentSpan, e.clientX, e.clientY);
+      if (nearest >= 0) {
+        playFromWord(nearest, true);
+        return;
+      }
+    }
+
+    // 3. Tap on segment badge/header -> start of that segment; tap elsewhere in card -> nearest word
+    const block = e.target.closest(".segment-block");
+    if (block) {
+      const clickedHeader = e.target.closest(".point-badge, .segment-label-tag");
+      const targetWordIdx = clickedHeader
+        ? Number(block.querySelector(".word-span")?.dataset.wordIndex)
+        : findNearestWordInContainer(block, e.clientX, e.clientY);
+
+      if (Number.isFinite(targetWordIdx) && targetWordIdx >= 0) {
+        if (state.blurred && wordNodes[targetWordIdx]) {
+          const parentSent = wordNodes[targetWordIdx].closest(".sentence-span");
+          if (parentSent) parentSent.classList.add("revealed");
+        }
+        playFromWord(targetWordIdx, true);
+      }
+    }
   });
 
-  // UI Event Listeners
+  // Player Controls
   playPauseBtn.addEventListener("click", togglePlay);
 
   rewindBtn.addEventListener("click", () => {
-    audio.currentTime = Math.max(0, audio.currentTime - 5);
-    const idx = findSentenceAtTime(audio.currentTime);
-    if (idx >= 0) {
-      state.lockedSentenceIdx = idx;
-      highlightSentence(idx, true);
-    }
+    const target = Math.max(0, audio.currentTime - 5);
+    audio.currentTime = target;
+    const wIdx = findWordAtTime(target);
+    const sIdx = wIdx >= 0 && flatWords[wIdx] ? flatWords[wIdx].sentIdx : 0;
+    state.lockedSentenceIdx = sIdx;
+    highlightPosition(wIdx, sIdx, true);
     updateSeekDisplay();
   });
 
   forwardBtn.addEventListener("click", () => {
     const dur = Number.isFinite(audio.duration) ? audio.duration : currentTopic().duration?.[state.voice] || 0;
-    audio.currentTime = Math.min(dur, audio.currentTime + 5);
-    const idx = findSentenceAtTime(audio.currentTime);
-    if (idx >= 0) {
-      state.lockedSentenceIdx = idx;
-      highlightSentence(idx, true);
-    }
+    const target = Math.min(dur, audio.currentTime + 5);
+    audio.currentTime = target;
+    const wIdx = findWordAtTime(target);
+    const sIdx = wIdx >= 0 && flatWords[wIdx] ? flatWords[wIdx].sentIdx : 0;
+    state.lockedSentenceIdx = sIdx;
+    highlightPosition(wIdx, sIdx, true);
     updateSeekDisplay();
   });
 
@@ -648,11 +785,10 @@
     const target = Number(seekSlider.value);
     audio.currentTime = target;
     state.isSeeking = false;
-    const idx = findSentenceAtTime(target);
-    if (idx >= 0) {
-      state.lockedSentenceIdx = idx;
-      highlightSentence(idx, true);
-    }
+    const wIdx = findWordAtTime(target);
+    const sIdx = wIdx >= 0 && flatWords[wIdx] ? flatWords[wIdx].sentIdx : 0;
+    state.lockedSentenceIdx = sIdx;
+    highlightPosition(wIdx, sIdx, true);
     updateSeekDisplay();
   });
 
@@ -686,11 +822,14 @@
     const btn = e.target.closest(".voice-btn");
     if (!btn || btn.dataset.voice === state.voice) return;
     const wasPlaying = !audio.paused;
-    const keepSentence = state.activeSentenceIdx >= 0 ? state.activeSentenceIdx : 0;
+    const keepWord = state.activeWordIdx >= 0 ? state.activeWordIdx : 0;
     state.voice = btn.dataset.voice;
     applyVoiceUI();
     saveState();
-    loadAudioForCurrentTopic({ autoplay: wasPlaying, startAtSentence: keepSentence });
+    loadAudioForCurrentTopic({ autoplay: wasPlaying, startAtWord: keepWord });
+    if (wasPlaying) {
+      audio.play().catch(() => {});
+    }
   });
 
   blurToggleBtn.addEventListener("click", () => {
@@ -744,7 +883,6 @@
   closeSheetBtn.addEventListener("click", closeSheet);
   sheetBackdrop.addEventListener("click", closeSheet);
 
-  // Desktop keyboard shortcuts
   window.addEventListener("keydown", (e) => {
     if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
     if (e.code === "Space") {

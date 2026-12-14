@@ -12,20 +12,17 @@ const VOICES = [
   { id: "uk", label: "UK Female (Sonia)", shortName: "en-GB-SoniaNeural" },
 ];
 
-// Split a segment's HTML into sentences while preserving <strong>...</strong> tags
-function splitHtmlIntoSentences(html) {
-  // Split at sentence-ending punctuation followed by whitespace
-  const rawParts = html.split(/(?<=[.!?])\s+/);
+// Split a segment's HTML into sentences, and each sentence into word tokens while preserving <strong> tags
+function parseSegmentHtml(html) {
+  const rawSentences = html.split(/(?<=[.!?])\s+/);
   const sentences = [];
   let strongOpen = false;
 
-  for (const part of rawParts) {
+  for (const part of rawSentences) {
     let chunk = part.trim();
     if (!chunk) continue;
 
-    if (strongOpen) {
-      chunk = "<strong>" + chunk;
-    }
+    if (strongOpen) chunk = "<strong>" + chunk;
     const opens = (chunk.match(/<strong>/g) || []).length;
     const closes = (chunk.match(/<\/strong>/g) || []).length;
     if (opens > closes) {
@@ -38,24 +35,80 @@ function splitHtmlIntoSentences(html) {
       strongOpen = false;
     }
 
+    // Tokenize into words preserving <strong> styling per word
+    const tokens = [];
+    let inBold = false;
+    // Split into tags vs text chunks
+    const pieces = chunk.split(/(<\/?strong>)/g);
+    let currentWordHtml = "";
+    let currentWordPlain = "";
+
+    const flushWord = () => {
+      if (!currentWordPlain) return;
+      tokens.push({
+        text: currentWordPlain,
+        html: currentWordHtml,
+        clean: normalizeWord(currentWordPlain),
+        timings: {},
+      });
+      currentWordHtml = "";
+      currentWordPlain = "";
+    };
+
+    for (const piece of pieces) {
+      if (piece === "<strong>") {
+        inBold = true;
+        continue;
+      }
+      if (piece === "</strong>") {
+        inBold = false;
+        continue;
+      }
+      if (!piece) continue;
+
+      // Split piece by whitespace while keeping separators
+      const subParts = piece.split(/(\s+)/);
+      for (const sp of subParts) {
+        if (!sp) continue;
+        if (/^\s+$/.test(sp)) {
+          flushWord();
+        } else {
+          currentWordPlain += sp;
+          currentWordHtml += inBold ? `<strong>${sp}</strong>` : sp;
+        }
+      }
+    }
+    flushWord();
+
     const plainText = chunk.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
-    sentences.push({ text: plainText, html: chunk });
+    sentences.push({
+      text: plainText,
+      html: chunk,
+      words: tokens,
+      timings: {},
+    });
   }
+
   return sentences;
+}
+
+function normalizeWord(str) {
+  return String(str || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "");
 }
 
 // Parse MPEG Layer III frames to extract pure audio frames and exact duration in seconds
 const BITRATES_V1_L3 = [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320, 0];
 const BITRATES_V2_L3 = [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160, 0];
 const SAMPLERATES = {
-  3: [44100, 48000, 32000], // MPEG 1
-  2: [22050, 24000, 16000], // MPEG 2
-  0: [11025, 12000, 8000],  // MPEG 2.5
+  3: [44100, 48000, 32000],
+  2: [22050, 24000, 16000],
+  0: [11025, 12000, 8000],
 };
 
 function parseMp3Frames(buf) {
   let offset = 0;
-  // Skip ID3v2 tag if present
   if (buf.length >= 10 && buf[0] === 0x49 && buf[1] === 0x44 && buf[2] === 0x33) {
     const size =
       ((buf[6] & 0x7f) << 21) |
@@ -69,14 +122,13 @@ function parseMp3Frames(buf) {
   let totalSeconds = 0;
 
   while (offset + 4 <= buf.length) {
-    // Find frame sync: 11 set bits (0xFF, 0xE0)
     if (buf[offset] !== 0xff || (buf[offset + 1] & 0xe0) !== 0xe0) {
       offset++;
       continue;
     }
 
-    const versionId = (buf[offset + 1] >> 3) & 0x03; // 3=MPEG1, 2=MPEG2, 0=MPEG2.5
-    const layer = (buf[offset + 1] >> 1) & 0x03; // 1=Layer III
+    const versionId = (buf[offset + 1] >> 3) & 0x03;
+    const layer = (buf[offset + 1] >> 1) & 0x03;
     const bitrateIdx = (buf[offset + 2] >> 4) & 0x0f;
     const sampleRateIdx = (buf[offset + 2] >> 2) & 0x03;
     const padding = (buf[offset + 2] >> 1) & 0x01;
@@ -91,9 +143,7 @@ function parseMp3Frames(buf) {
     const samplesPerFrame = versionId === 3 ? 1152 : 576;
     const frameLength = Math.floor(((samplesPerFrame / 8) * bitrate) / sampleRate) + padding;
 
-    if (frameLength <= 0 || offset + frameLength > buf.length) {
-      break;
-    }
+    if (frameLength <= 0 || offset + frameLength > buf.length) break;
 
     frames.push(buf.subarray(offset, offset + frameLength));
     totalSeconds += samplesPerFrame / sampleRate;
@@ -103,13 +153,10 @@ function parseMp3Frames(buf) {
   return {
     buffer: Buffer.concat(frames),
     duration: totalSeconds,
-    frameCount: frames.length,
   };
 }
 
-// Create a valid silent MPEG-2 Layer III frame (24kHz, 48kbps, mono = 144 bytes, 24ms)
 function makeSilentFrames(count) {
-  // Header: 0xFF 0xF3 0x64 0xC4 -> MPEG2 (10), Layer III (01), no CRC (1), 48kbps (0110), 24000Hz (01), no pad (0), mono (11)
   const frame = Buffer.alloc(144, 0);
   frame[0] = 0xff;
   frame[1] = 0xf3;
@@ -123,19 +170,42 @@ function makeSilentFrames(count) {
   };
 }
 
-async function synthesizeBuffer(tts, text, retries = 3) {
+async function synthesizeSegment(tts, text, retries = 3) {
   for (let attempt = 1; attempt <= retries; attempt++) {
     try {
-      const { audioStream } = tts.toStream(text);
+      const { audioStream, metadataStream } = tts.toStream(text);
       const chunks = [];
+      const boundaries = [];
+
+      metadataStream.on("data", (data) => {
+        try {
+          const parsed = JSON.parse(data.toString());
+          const list = parsed.Metadata || [];
+          for (const item of list) {
+            if (item.Type === "WordBoundary" && item.Data) {
+              const startSec = item.Data.Offset / 10_000_000;
+              const durSec = item.Data.Duration / 10_000_000;
+              const wordText = item.Data.text?.Text || "";
+              boundaries.push({
+                text: wordText,
+                clean: normalizeWord(wordText),
+                start: startSec,
+                end: startSec + durSec,
+              });
+            }
+          }
+        } catch (_) {}
+      });
+
       await new Promise((resolve, reject) => {
         audioStream.on("data", (chunk) => chunks.push(chunk));
         audioStream.on("end", resolve);
         audioStream.on("error", reject);
       });
+
       const raw = Buffer.concat(chunks);
       if (raw.length < 200) throw new Error("Audio buffer too small");
-      return raw;
+      return { raw, boundaries };
     } catch (err) {
       if (attempt === retries) throw err;
       await new Promise((r) => setTimeout(r, 800 * attempt));
@@ -143,24 +213,118 @@ async function synthesizeBuffer(tts, text, retries = 3) {
   }
 }
 
+// Align Edge TTS WordBoundary items to our display word tokens
+function alignBoundariesToTokens(tokens, boundaries, baseOffset, segDuration) {
+  let bIdx = 0;
+  let mismatches = 0;
+
+  for (let tIdx = 0; tIdx < tokens.length; tIdx++) {
+    const tok = tokens[tIdx];
+    const target = tok.clean;
+
+    // Skip empty/punctuation-only boundary items
+    while (bIdx < boundaries.length && !boundaries[bIdx].clean) {
+      bIdx++;
+    }
+
+    if (bIdx < boundaries.length && boundaries[bIdx].clean === target) {
+      const b = boundaries[bIdx++];
+      tok._timing = {
+        start: Number((baseOffset + b.start).toFixed(3)),
+        end: Number((baseOffset + b.end).toFixed(3)),
+      };
+      continue;
+    }
+
+    // Handle split hyphenated/contraction words (e.g., "well-liked" -> "well" + "liked")
+    let combined = "";
+    let probe = bIdx;
+    let firstB = null;
+    let lastB = null;
+    while (probe < boundaries.length && combined.length < target.length) {
+      const b = boundaries[probe];
+      if (b.clean) {
+        if (!firstB) firstB = b;
+        lastB = b;
+        combined += b.clean;
+      }
+      probe++;
+      if (combined === target) break;
+    }
+
+    if (combined === target && firstB && lastB) {
+      bIdx = probe;
+      tok._timing = {
+        start: Number((baseOffset + firstB.start).toFixed(3)),
+        end: Number((baseOffset + lastB.end).toFixed(3)),
+      };
+      continue;
+    }
+
+    // Look ahead slightly (up to 3 boundaries) in case TTS emitted an extra token
+    let foundIdx = -1;
+    for (let look = bIdx; look < Math.min(boundaries.length, bIdx + 4); look++) {
+      if (boundaries[look].clean === target) {
+        foundIdx = look;
+        break;
+      }
+    }
+
+    if (foundIdx >= 0) {
+      const b = boundaries[foundIdx];
+      bIdx = foundIdx + 1;
+      tok._timing = {
+        start: Number((baseOffset + b.start).toFixed(3)),
+        end: Number((baseOffset + b.end).toFixed(3)),
+      };
+    } else {
+      mismatches++;
+      const fallbackStart =
+        bIdx < boundaries.length
+          ? baseOffset + boundaries[bIdx].start
+          : baseOffset + (tIdx / Math.max(1, tokens.length)) * segDuration;
+      const fallbackEnd = Math.min(baseOffset + segDuration, fallbackStart + 0.25);
+      tok._timing = {
+        start: Number(fallbackStart.toFixed(3)),
+        end: Number(fallbackEnd.toFixed(3)),
+      };
+    }
+  }
+
+  return mismatches;
+}
+
 async function main() {
   const sourceTopics = JSON.parse(fs.readFileSync(SOURCE_PATH, "utf8"));
   fs.mkdirSync(DATA_DIR, { recursive: true });
 
-  // Prepare structured topics with sentence splits
   const topics = sourceTopics.map((topic) => {
     let sentenceIndex = 0;
+    let wordIndex = 0;
+
     const segments = topic.segments.map((seg, segIdx) => {
-      const sentences = splitHtmlIntoSentences(seg.html).map((s) => ({
-        index: sentenceIndex++,
-        text: s.text,
-        html: s.html,
-        timings: {},
-      }));
+      const sentences = parseSegmentHtml(seg.html).map((s) => {
+        const words = s.words.map((w) => ({
+          index: wordIndex++,
+          text: w.text,
+          html: w.html,
+          clean: w.clean,
+          timings: {},
+        }));
+        return {
+          index: sentenceIndex++,
+          text: s.text,
+          html: s.html,
+          words,
+          timings: {},
+        };
+      });
+
       return {
         index: segIdx,
         type: seg.type,
         label: seg.label || null,
+        fullText: seg.text,
         sentences,
       };
     });
@@ -175,17 +339,18 @@ async function main() {
     };
   });
 
-  // Natural pauses using valid silent MP3 frames
-  const shortPause = makeSilentFrames(8);  // ~0.19s between sentences in same block
-  const blockPause = makeSilentFrames(18); // ~0.43s between blocks
+  const blockPause = makeSilentFrames(18); // ~0.43s pause between intro / points / conclusion
+  let totalMismatches = 0;
 
   for (const voice of VOICES) {
-    console.log(`\n=== Generating voice: ${voice.label} (${voice.shortName}) ===`);
+    console.log(`\n=== Generating word-synced voice: ${voice.label} (${voice.shortName}) ===`);
     const voiceDir = path.join(AUDIO_DIR, voice.id);
     fs.mkdirSync(voiceDir, { recursive: true });
 
     const tts = new MsEdgeTTS();
-    await tts.setMetadata(voice.shortName, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
+    await tts.setMetadata(voice.shortName, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3, {
+      wordBoundaryEnabled: true,
+    });
 
     for (const topic of topics) {
       const buffers = [];
@@ -193,51 +358,85 @@ async function main() {
 
       for (let sIdx = 0; sIdx < topic.segments.length; sIdx++) {
         const seg = topic.segments[sIdx];
-        for (let k = 0; k < seg.sentences.length; k++) {
-          const sent = seg.sentences[k];
-          const rawBuf = await synthesizeBuffer(tts, sent.text);
-          const parsed = parseMp3Frames(rawBuf);
+        const { raw, boundaries } = await synthesizeSegment(tts, seg.fullText);
+        const parsed = parseMp3Frames(raw);
 
-          const start = Number(cursor.toFixed(3));
-          const end = Number((cursor + parsed.duration).toFixed(3));
-          sent.timings[voice.id] = { start, end };
+        const segWords = seg.sentences.flatMap((s) => s.words);
+        const mismatches = alignBoundariesToTokens(segWords, boundaries, cursor, parsed.duration);
+        totalMismatches += mismatches;
 
-          buffers.push(parsed.buffer);
-          cursor += parsed.duration;
+        for (const w of segWords) {
+          w.timings[voice.id] = w._timing;
+          delete w._timing;
+        }
 
-          const isLastSentenceInBlock = k === seg.sentences.length - 1;
-          const isLastBlock = sIdx === topic.segments.length - 1;
-          if (!isLastBlock || !isLastSentenceInBlock) {
-            const pause = isLastSentenceInBlock ? blockPause : shortPause;
-            buffers.push(pause.buffer);
-            cursor += pause.duration;
+        // Derive exact sentence timings from first and last word of each sentence
+        for (const sent of seg.sentences) {
+          if (sent.words.length > 0) {
+            const first = sent.words[0].timings[voice.id];
+            const last = sent.words[sent.words.length - 1].timings[voice.id];
+            sent.timings[voice.id] = { start: first.start, end: last.end };
           }
+        }
+
+        buffers.push(parsed.buffer);
+        cursor += parsed.duration;
+
+        if (sIdx < topic.segments.length - 1) {
+          buffers.push(blockPause.buffer);
+          cursor += blockPause.duration;
         }
       }
 
       const fileName = `topic-${topic.id}.mp3`;
-      const outPath = path.join(voiceDir, fileName);
-      fs.writeFileSync(outPath, Buffer.concat(buffers));
+      fs.writeFileSync(path.join(voiceDir, fileName), Buffer.concat(buffers));
 
       topic.audio[voice.id] = `audio/${voice.id}/${fileName}`;
       topic.duration[voice.id] = Number(cursor.toFixed(2));
-      console.log(`  Topic ${topic.id} (${topic.shortTitle}): ${cursor.toFixed(1)}s -> ${topic.audio[voice.id]}`);
+      console.log(`  Topic ${topic.id} (${topic.shortTitle}): ${cursor.toFixed(1)}s`);
     }
 
     tts.close();
   }
 
+  // Strip helper fields (`clean`, `fullText`) to keep data/topics.js compact
+  const cleanTopics = topics.map((t) => ({
+    id: t.id,
+    shortTitle: t.shortTitle,
+    title: t.title,
+    audio: t.audio,
+    duration: t.duration,
+    segments: t.segments.map((seg) => ({
+      index: seg.index,
+      type: seg.type,
+      label: seg.label,
+      sentences: seg.sentences.map((sent) => ({
+        index: sent.index,
+        text: sent.text,
+        timings: sent.timings,
+        words: sent.words.map((w) => ({
+          index: w.index,
+          html: w.html,
+          t: {
+            us: [w.timings.us.start, w.timings.us.end],
+            uk: [w.timings.uk.start, w.timings.uk.end],
+          },
+        })),
+      })),
+    })),
+  }));
+
   const outputPayload = {
     voices: VOICES.map((v) => ({ id: v.id, label: v.label })),
-    topics,
+    topics: cleanTopics,
   };
 
   fs.writeFileSync(
     path.join(DATA_DIR, "topics.js"),
-    `window.SPEAKING_DATA = ${JSON.stringify(outputPayload, null, 2)};\n`,
+    `window.SPEAKING_DATA = ${JSON.stringify(outputPayload)};\n`,
     "utf8"
   );
-  console.log("\nDone! Generated data/topics.js and all audio files.");
+  console.log(`\nDone! Word alignment mismatches: ${totalMismatches}`);
 }
 
 main().catch((err) => {
