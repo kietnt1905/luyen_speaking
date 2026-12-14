@@ -6,7 +6,10 @@
     return;
   }
 
-  const STORAGE_KEY = "kiet_speaking_state_v1";
+  const STORAGE_KEY = "kiet_speaking_state_v2";
+  const VALID_VOICES = (DATA.voices || []).map((v) => v.id);
+  const DEFAULT_VOICE = VALID_VOICES[0] || "andrew";
+
   const LOOP_MODES = [
     { id: "off", label: "Tắt lặp" },
     { id: "sentence", label: "Lặp câu" },
@@ -16,7 +19,7 @@
 
   function loadState() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("kiet_speaking_state_v1");
       if (raw) return JSON.parse(raw);
     } catch (_) {}
     return {};
@@ -24,6 +27,10 @@
 
   function clamp(val, min, max) {
     return Math.min(Math.max(val, min), max);
+  }
+
+  function pad2(n) {
+    return n < 10 ? `0${n}` : String(n);
   }
 
   function formatTime(sec) {
@@ -35,12 +42,15 @@
   }
 
   const saved = loadState();
+  const initialVoice = VALID_VOICES.includes(saved.voice) ? saved.voice : DEFAULT_VOICE;
+
   const state = {
     topicIndex: Math.min(Math.max(saved.topicIndex ?? 0, 0), DATA.topics.length - 1),
-    voice: saved.voice === "uk" ? "uk" : "us",
+    voice: initialVoice,
     rate: clamp(Number(saved.rate) || 1, 0.5, 2.0),
-    fontSize: clamp(Number(saved.fontSize) || 18, 14, 26),
+    fontSize: clamp(Number(saved.fontSize) || 18, 15, 26),
     theme: saved.theme || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"),
+    showVi: saved.showVi !== undefined ? Boolean(saved.showVi) : true,
     blurred: Boolean(saved.blurred),
     autoScroll: saved.autoScroll !== undefined ? Boolean(saved.autoScroll) : true,
     loopMode: LOOP_MODES.some((m) => m.id === saved.loopMode) ? saved.loopMode : "off",
@@ -61,6 +71,7 @@
           rate: state.rate,
           fontSize: state.fontSize,
           theme: state.theme,
+          showVi: state.showVi,
           blurred: state.blurred,
           autoScroll: state.autoScroll,
           loopMode: state.loopMode,
@@ -76,8 +87,10 @@
   const progressSummary = document.getElementById("progressSummary");
   const topicNumberBadge = document.getElementById("topicNumberBadge");
   const topicQuestion = document.getElementById("topicQuestion");
+  const topicQuestionVi = document.getElementById("topicQuestionVi");
   const doneToggleBtn = document.getElementById("doneToggleBtn");
   const voiceSwitch = document.getElementById("voiceSwitch");
+  const viToggleBtn = document.getElementById("viToggleBtn");
   const blurToggleBtn = document.getElementById("blurToggleBtn");
   const blurToggleLabel = document.getElementById("blurToggleLabel");
   const helperHint = document.getElementById("helperHint");
@@ -86,6 +99,8 @@
   const transcriptEl = document.getElementById("transcript");
   const prevTopicBtn = document.getElementById("prevTopicBtn");
   const nextTopicBtn = document.getElementById("nextTopicBtn");
+  const prevTopicLabel = document.getElementById("prevTopicLabel");
+  const nextTopicLabel = document.getElementById("nextTopicLabel");
 
   const seekSlider = document.getElementById("seekSlider");
   const currentTimeLabel = document.getElementById("currentTimeLabel");
@@ -136,12 +151,19 @@
     document.documentElement.setAttribute("data-theme", state.theme);
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-      metaTheme.setAttribute("content", state.theme === "dark" ? "#0b1120" : "#2563eb");
+      metaTheme.setAttribute("content", state.theme === "dark" ? "#141210" : "#fbf8f3");
     }
   }
 
   function applyFontSize() {
     document.documentElement.style.setProperty("--font-size-reading", `${state.fontSize}px`);
+  }
+
+  function applyViUI() {
+    transcriptEl.classList.toggle("hide-vi", !state.showVi);
+    topicQuestionVi.hidden = !state.showVi || !currentTopic().titleVi;
+    viToggleBtn.classList.toggle("active", state.showVi);
+    viToggleBtn.setAttribute("aria-pressed", String(state.showVi));
   }
 
   function applyBlurUI() {
@@ -150,8 +172,8 @@
     blurToggleBtn.setAttribute("aria-pressed", String(state.blurred));
     blurToggleLabel.textContent = state.blurred ? "Hiện chữ" : "Ẩn chữ";
     helperHint.textContent = state.blurred
-      ? "Đang ẩn chữ để luyện nghe. Chạm vào bất kỳ chỗ nào bị mờ để hiện câu & đọc ngay từ đó."
-      : "Chạm vào bất kỳ từ hoặc đoạn nào để đọc ngay tại vị trí đó.";
+      ? "Đang ẩn chữ tiếng Anh để luyện nghe. Chạm vào chỗ mờ để hiện câu và nghe đọc ngay."
+      : "Chạm vào bất kỳ từ hoặc đoạn nào để nghe đọc ngay tại vị trí đó.";
   }
 
   function applySpeedUI() {
@@ -160,7 +182,7 @@
     if ("preservesPitch" in audio) audio.preservesPitch = true;
     if ("webkitPreservesPitch" in audio) audio.webkitPreservesPitch = true;
 
-    speedValueBadge.textContent = `${state.rate.toFixed(2)}x`;
+    speedValueBadge.textContent = `${state.rate.toFixed(2)}×`;
     speedPresets.querySelectorAll(".speed-pill").forEach((btn) => {
       const r = Number(btn.dataset.rate);
       btn.classList.toggle("active", Math.abs(r - state.rate) < 0.005);
@@ -185,7 +207,7 @@
   }
 
   function updateProgressSummary() {
-    progressSummary.textContent = `${state.doneIds.length} / ${DATA.topics.length} chủ đề đã luyện`;
+    progressSummary.textContent = `${state.doneIds.length} / ${DATA.topics.length} bài đã luyện`;
   }
 
   function renderTopicStrip() {
@@ -195,7 +217,8 @@
       btn.type = "button";
       btn.className = "topic-tab" + (idx === state.topicIndex ? " active" : "");
       const isDone = state.doneIds.includes(topic.id);
-      btn.innerHTML = `<span>Topic ${topic.id}</span>${isDone ? '<span class="tab-check" aria-label="Đã luyện">✓</span>' : ""}`;
+      btn.innerHTML = `<span>${pad2(topic.id)}</span>${isDone ? '<span class="tab-dot" aria-label="Đã luyện"></span>' : ""}`;
+      btn.title = topic.title;
       btn.addEventListener("click", () => selectTopic(idx, false));
       topicStrip.appendChild(btn);
     });
@@ -215,12 +238,13 @@
       btn.type = "button";
       btn.className = "sheet-item" + (idx === state.topicIndex ? " active" : "");
       btn.innerHTML = `
-        <span class="sheet-num">${topic.id}</span>
+        <span class="sheet-num">${pad2(topic.id)}</span>
         <div class="sheet-info">
           <div class="sheet-title">${topic.title.replace(/^Topic \d+:\s*/i, "")}</div>
+          ${topic.titleVi ? `<div class="sheet-vi">${topic.titleVi}</div>` : ""}
           <div class="sheet-meta">
             <span>${formatTime(dur)}</span>
-            ${isDone ? '<span class="sheet-done-pill">✓ Đã luyện</span>' : ""}
+            ${isDone ? '<span class="sheet-done-pill">· Đã luyện</span>' : ""}
           </div>
         </div>
       `;
@@ -237,17 +261,23 @@
     const isDone = state.doneIds.includes(topic.id);
     doneToggleBtn.classList.toggle("is-done", isDone);
     doneToggleBtn.setAttribute("aria-pressed", String(isDone));
-    doneToggleBtn.querySelector("span").textContent = isDone ? "Đã luyện xong" : "Đánh dấu đã luyện";
+    doneToggleBtn.querySelector("span:last-child").textContent = isDone ? "Đã luyện" : "Đánh dấu đã luyện";
   }
 
   function renderTranscript() {
     const topic = currentTopic();
-    topicNumberBadge.textContent = `Topic ${topic.id} / ${DATA.topics.length}`;
+    topicNumberBadge.textContent = `Chủ đề ${pad2(topic.id)} / ${pad2(DATA.topics.length)}`;
     topicQuestion.textContent = topic.title.replace(/^Topic \d+:\s*/i, "");
+    topicQuestionVi.textContent = topic.titleVi || "";
+    applyViUI();
     renderDoneButton();
 
-    prevTopicBtn.disabled = state.topicIndex === 0;
-    nextTopicBtn.disabled = state.topicIndex === DATA.topics.length - 1;
+    const prevTopic = DATA.topics[state.topicIndex - 1];
+    const nextTopic = DATA.topics[state.topicIndex + 1];
+    prevTopicBtn.disabled = !prevTopic;
+    nextTopicBtn.disabled = !nextTopic;
+    prevTopicLabel.textContent = prevTopic ? `${pad2(prevTopic.id)}. ${prevTopic.shortTitle}` : "—";
+    nextTopicLabel.textContent = nextTopic ? `${pad2(nextTopic.id)}. ${nextTopic.shortTitle}` : "—";
 
     transcriptEl.innerHTML = "";
     flatSentences = [];
@@ -265,8 +295,8 @@
       if (seg.type === "point") {
         const badge = document.createElement("div");
         badge.className = "point-badge";
-        badge.textContent = seg.label || String(segIdx);
-        badge.title = "Nhấn để đọc từ ý này";
+        badge.textContent = pad2(Number(seg.label || segIdx));
+        badge.title = "Nhấn để nghe từ ý này";
         block.appendChild(badge);
 
         const bodyWrap = document.createElement("div");
@@ -336,6 +366,14 @@
       });
 
       contentContainer.appendChild(p);
+
+      if (seg.vi) {
+        const viEl = document.createElement("p");
+        viEl.className = "segment-vi";
+        viEl.textContent = seg.vi;
+        contentContainer.appendChild(viEl);
+      }
+
       transcriptEl.appendChild(block);
       segmentNodes.push(block);
     });
@@ -394,7 +432,6 @@
 
   function findWordAtTime(t) {
     if (flatWords.length === 0) return -1;
-    // Fast binary search for the last word whose start <= t + 0.04
     let lo = 0;
     let hi = flatWords.length - 1;
     let best = 0;
@@ -412,16 +449,7 @@
     return best;
   }
 
-  function findSentenceAtTime(t) {
-    const wIdx = findWordAtTime(t);
-    if (wIdx >= 0 && flatWords[wIdx]) {
-      return flatWords[wIdx].sentIdx;
-    }
-    return 0;
-  }
-
   function highlightPosition(wordIdx, sentIdx, allowScroll = true) {
-    // Update active word highlight
     if (wordIdx !== state.activeWordIdx) {
       if (state.activeWordIdx >= 0 && wordNodes[state.activeWordIdx]) {
         wordNodes[state.activeWordIdx].classList.remove("active-word");
@@ -432,7 +460,6 @@
       }
     }
 
-    // Update active sentence & segment highlight
     if (sentIdx !== state.activeSentenceIdx) {
       if (state.activeSentenceIdx >= 0 && sentenceNodes[state.activeSentenceIdx]) {
         sentenceNodes[state.activeSentenceIdx].classList.remove("active");
@@ -466,7 +493,6 @@
     } else {
       pendingSeekTime = safeTime;
       pendingAutoPlay = autoplayAfter;
-      // Call play() synchronously inside user gesture so iOS Safari unlocks audio immediately
       if (autoplayAfter) {
         audio.play().catch(() => {});
       }
@@ -505,11 +531,9 @@
 
     for (const sp of spans) {
       const rect = sp.getBoundingClientRect();
-      // Clamp point to word rect to measure distance
       const dx = clientX < rect.left ? rect.left - clientX : clientX > rect.right ? clientX - rect.right : 0;
       const dy = clientY < rect.top ? rect.top - clientY : clientY > rect.bottom ? clientY - rect.bottom : 0;
-      // Weight vertical distance heavier so taps always pick a word on the same line
-      const dist = dx * dx + (dy * 4) * (dy * 4);
+      const dist = dx * dx + dy * 4 * (dy * 4);
       if (dist < bestDist) {
         bestDist = dist;
         bestIdx = Number(sp.dataset.wordIndex);
@@ -610,10 +634,11 @@
   function updateMediaSession() {
     if (!("mediaSession" in navigator)) return;
     const topic = currentTopic();
+    const voiceObj = (DATA.voices || []).find((v) => v.id === state.voice);
     navigator.mediaSession.metadata = new MediaMetadata({
       title: topic.title,
-      artist: state.voice === "us" ? "US English (Andrew)" : "UK English (Sonia)",
-      album: "Luyện Nghe Speaking - Kiet",
+      artist: voiceObj ? voiceObj.label : "Speaking Notes",
+      album: "Speaking Notes — Kiet",
     });
     navigator.mediaSession.setActionHandler("play", () => audio.play().catch(() => {}));
     navigator.mediaSession.setActionHandler("pause", () => audio.pause());
@@ -695,9 +720,8 @@
     }
   });
 
-  // Tap ANYWHERE in transcript -> jump to that exact word & play immediately!
+  // Tap ANYWHERE in transcript -> jump to exact word (or segment start on header/Vietnamese) and play immediately
   transcriptEl.addEventListener("click", (e) => {
-    // 1. Direct tap on a word
     const wordSpan = e.target.closest(".word-span");
     if (wordSpan) {
       const wIdx = Number(wordSpan.dataset.wordIndex);
@@ -711,7 +735,6 @@
       }
     }
 
-    // 2. Tap on whitespace inside a sentence -> play from closest word in that sentence
     const sentSpan = e.target.closest(".sentence-span");
     if (sentSpan) {
       if (state.blurred) sentSpan.classList.add("revealed");
@@ -722,11 +745,10 @@
       }
     }
 
-    // 3. Tap on segment badge/header -> start of that segment; tap elsewhere in card -> nearest word
     const block = e.target.closest(".segment-block");
     if (block) {
-      const clickedHeader = e.target.closest(".point-badge, .segment-label-tag");
-      const targetWordIdx = clickedHeader
+      const clickedHeaderOrVi = e.target.closest(".point-badge, .segment-label-tag, .segment-vi");
+      const targetWordIdx = clickedHeaderOrVi
         ? Number(block.querySelector(".word-span")?.dataset.wordIndex)
         : findNearestWordInContainer(block, e.clientX, e.clientY);
 
@@ -766,14 +788,12 @@
 
   prevSentenceBtn.addEventListener("click", () => {
     const cur = state.activeSentenceIdx >= 0 ? state.activeSentenceIdx : state.lockedSentenceIdx;
-    const target = Math.max(0, cur - 1);
-    playSentence(target, !audio.paused);
+    playSentence(Math.max(0, cur - 1), !audio.paused);
   });
 
   nextSentenceBtn.addEventListener("click", () => {
     const cur = state.activeSentenceIdx >= 0 ? state.activeSentenceIdx : state.lockedSentenceIdx;
-    const target = Math.min(flatSentences.length - 1, cur + 1);
-    playSentence(target, !audio.paused);
+    playSentence(Math.min(flatSentences.length - 1, cur + 1), !audio.paused);
   });
 
   seekSlider.addEventListener("input", () => {
@@ -832,6 +852,12 @@
     }
   });
 
+  viToggleBtn.addEventListener("click", () => {
+    state.showVi = !state.showVi;
+    applyViUI();
+    saveState();
+  });
+
   blurToggleBtn.addEventListener("click", () => {
     state.blurred = !state.blurred;
     sentenceNodes.forEach((n) => n.classList.remove("revealed"));
@@ -840,13 +866,13 @@
   });
 
   fontDownBtn.addEventListener("click", () => {
-    state.fontSize = clamp(state.fontSize - 1, 14, 26);
+    state.fontSize = clamp(state.fontSize - 1, 15, 26);
     applyFontSize();
     saveState();
   });
 
   fontUpBtn.addEventListener("click", () => {
-    state.fontSize = clamp(state.fontSize + 1, 14, 26);
+    state.fontSize = clamp(state.fontSize + 1, 15, 26);
     applyFontSize();
     saveState();
   });

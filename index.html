@@ -3,130 +3,119 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#2563eb" />
+  <meta name="theme-color" content="#fbf8f3" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <title>Kiet's English Listening &amp; Speaking</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563eb'/%3E%3Cpath d='M22 20v24l22-12z' fill='white'/%3E%3C/svg%3E" />
+  <title>Speaking Notes — Luyện Nghe Tiếng Anh</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231c1917'/%3E%3Cpath d='M24 20v24l20-12z' fill='%23fbf8f3'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Lora:ital,wght@0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <div class="app-shell">
-    <!-- Top Header -->
+    <!-- Minimal Editorial Header -->
     <header class="topbar">
       <div class="topbar-inner">
         <div class="brand">
-          <div class="brand-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M3 18v-6a9 9 0 0 1 18 0v6" />
-              <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z" />
-            </svg>
-          </div>
-          <div>
-            <h1 class="brand-title">Luyện Nghe Speaking</h1>
-            <p class="brand-sub" id="progressSummary">0 / 10 chủ đề đã luyện</p>
+          <span class="brand-mark" aria-hidden="true">K.</span>
+          <div class="brand-copy">
+            <h1 class="brand-title">Speaking Notes</h1>
+            <p class="brand-sub" id="progressSummary">0 / 10 bài đã luyện</p>
           </div>
         </div>
 
         <div class="topbar-actions">
-          <button type="button" class="icon-btn" id="topicListBtn" title="Danh sách chủ đề" aria-label="Mở danh sách 10 chủ đề">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="8" y1="6" x2="21" y2="6" />
-              <line x1="8" y1="12" x2="21" y2="12" />
-              <line x1="8" y1="18" x2="21" y2="18" />
-              <line x1="3" y1="6" x2="3.01" y2="6" />
-              <line x1="3" y1="12" x2="3.01" y2="12" />
-              <line x1="3" y1="18" x2="3.01" y2="18" />
+          <button type="button" class="icon-btn" id="topicListBtn" title="Danh sách 10 chủ đề" aria-label="Mở danh sách 10 chủ đề">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="4" y1="7" x2="20" y2="7" />
+              <line x1="4" y1="12" x2="20" y2="12" />
+              <line x1="4" y1="17" x2="14" y2="17" />
             </svg>
           </button>
-          <button type="button" class="icon-btn" id="themeToggleBtn" title="Đổi giao diện Sáng / Tối" aria-label="Đổi giao diện Sáng / Tối">
-            <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="5" />
-              <line x1="12" y1="1" x2="12" y2="3" />
-              <line x1="12" y1="21" x2="12" y2="23" />
-              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
-              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
-              <line x1="1" y1="12" x2="3" y2="12" />
-              <line x1="21" y1="12" x2="23" y2="12" />
-              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
-              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+          <button type="button" class="icon-btn" id="themeToggleBtn" title="Đổi nền Sáng / Tối" aria-label="Đổi nền Sáng / Tối">
+            <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4.5" />
+              <line x1="12" y1="2" x2="12" y2="4" />
+              <line x1="12" y1="20" x2="12" y2="22" />
+              <line x1="4.93" y1="4.93" x2="6.34" y2="6.34" />
+              <line x1="17.66" y1="17.66" x2="19.07" y2="19.07" />
+              <line x1="2" y1="12" x2="4" y2="12" />
+              <line x1="20" y1="12" x2="22" y2="12" />
+              <line x1="4.93" y1="19.07" x2="6.34" y2="17.66" />
+              <line x1="17.66" y1="6.34" x2="19.07" y2="4.93" />
             </svg>
-            <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
               <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
             </svg>
           </button>
         </div>
       </div>
 
-      <!-- Horizontal Topic Pills -->
+      <!-- Minimal Editorial Topic Index Rail -->
       <nav class="topic-strip" id="topicStrip" aria-label="Chọn chủ đề"></nav>
     </header>
 
-    <!-- Main Reading Area -->
+    <!-- Open Editorial Reading Canvas -->
     <main class="main-content">
-      <div class="topic-card">
-        <div class="topic-card-header">
-          <div class="topic-badge-row">
-            <span class="topic-pill" id="topicNumberBadge">Topic 1 / 10</span>
-            <button type="button" class="done-toggle" id="doneToggleBtn" aria-pressed="false">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="20 6 9 17 4 12" />
-              </svg>
-              <span>Đánh dấu đã luyện</span>
+      <section class="topic-header">
+        <div class="topic-meta-row">
+          <span class="topic-eyebrow" id="topicNumberBadge">Chủ đề 01 / 10</span>
+          <button type="button" class="done-toggle" id="doneToggleBtn" aria-pressed="false">
+            <span class="done-dot" aria-hidden="true"></span>
+            <span>Đánh dấu đã luyện</span>
+          </button>
+        </div>
+
+        <h2 class="topic-question" id="topicQuestion">Loading...</h2>
+        <p class="topic-question-vi" id="topicQuestionVi"></p>
+
+        <!-- Quiet Study Utility Bar -->
+        <div class="study-toolbar">
+          <div class="voice-switch" id="voiceSwitch" role="group" aria-label="Chọn giọng đọc">
+            <button type="button" class="voice-btn active" data-voice="andrew">Nam · Andrew</button>
+            <button type="button" class="voice-btn" data-voice="ava">Nữ · Ava</button>
+          </div>
+
+          <div class="toolbar-right">
+            <button type="button" class="util-btn active" id="viToggleBtn" aria-pressed="true" title="Hiện hoặc ẩn bản dịch tiếng Việt">
+              <span>Dịch Việt</span>
             </button>
-          </div>
-          <h2 class="topic-question" id="topicQuestion">Loading...</h2>
-
-          <!-- Reading & Audio Options Toolbar -->
-          <div class="study-toolbar">
-            <div class="voice-switch" id="voiceSwitch" role="group" aria-label="Chọn giọng đọc">
-              <button type="button" class="voice-btn active" data-voice="us">US Nam</button>
-              <button type="button" class="voice-btn" data-voice="uk">UK Nữ</button>
-            </div>
-
-            <div class="toolbar-right">
-              <button type="button" class="chip-btn" id="blurToggleBtn" aria-pressed="false" title="Làm mờ chữ để tự luyện nghe">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                  <circle cx="12" cy="12" r="3" />
-                </svg>
-                <span id="blurToggleLabel">Ẩn chữ</span>
-              </button>
-
-              <div class="font-control" role="group" aria-label="Cỡ chữ">
-                <button type="button" class="chip-btn compact" id="fontDownBtn" title="Giảm cỡ chữ">A-</button>
-                <button type="button" class="chip-btn compact" id="fontUpBtn" title="Tăng cỡ chữ">A+</button>
-              </div>
+            <button type="button" class="util-btn" id="blurToggleBtn" aria-pressed="false" title="Làm mờ tiếng Anh để luyện nghe">
+              <span id="blurToggleLabel">Ẩn chữ</span>
+            </button>
+            <div class="font-control" role="group" aria-label="Cỡ chữ">
+              <button type="button" class="util-btn compact" id="fontDownBtn" title="Giảm cỡ chữ">A−</button>
+              <button type="button" class="util-btn compact" id="fontUpBtn" title="Tăng cỡ chữ">A+</button>
             </div>
           </div>
-
-          <p class="helper-hint" id="helperHint">
-            Chạm vào bất kỳ từ hoặc đoạn nào để đọc ngay tại vị trí đó.
-          </p>
         </div>
 
-        <!-- Transcript Body -->
-        <article class="transcript" id="transcript" aria-live="off"></article>
+        <p class="helper-hint" id="helperHint">
+          Chạm vào bất kỳ từ hoặc đoạn nào để nghe đọc ngay tại vị trí đó.
+        </p>
+      </section>
 
-        <!-- Prev / Next Topic Footer -->
-        <div class="topic-nav-footer">
-          <button type="button" class="nav-topic-btn" id="prevTopicBtn">
-            ← Bài trước
-          </button>
-          <button type="button" class="nav-topic-btn primary" id="nextTopicBtn">
-            Bài tiếp theo →
-          </button>
-        </div>
-      </div>
+      <!-- Transcript -->
+      <article class="transcript" id="transcript" aria-live="off"></article>
+
+      <!-- Editorial Prev / Next Navigation -->
+      <nav class="topic-nav-footer" aria-label="Chuyển bài">
+        <button type="button" class="nav-topic-btn" id="prevTopicBtn">
+          <span class="nav-dir">← Bài trước</span>
+          <span class="nav-label" id="prevTopicLabel"></span>
+        </button>
+        <button type="button" class="nav-topic-btn next" id="nextTopicBtn">
+          <span class="nav-dir">Bài tiếp theo →</span>
+          <span class="nav-label" id="nextTopicLabel"></span>
+        </button>
+      </nav>
     </main>
 
-    <!-- Sticky Bottom Player -->
+    <!-- Tactile Matte Bottom Player -->
     <footer class="player-dock" aria-label="Trình phát âm thanh">
       <div class="player-inner">
-        <!-- Progress Bar -->
         <div class="progress-row">
           <span class="time-label" id="currentTimeLabel">0:00</span>
           <input
@@ -142,27 +131,26 @@
           <span class="time-label" id="durationLabel">0:00</span>
         </div>
 
-        <!-- Transport Controls -->
         <div class="controls-row">
-          <button type="button" class="ctrl-btn small" id="loopModeBtn" title="Chế độ lặp">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="17 1 21 5 17 9" />
+          <button type="button" class="ctrl-btn" id="loopModeBtn" title="Chế độ lặp">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="17 2 21 6 17 10" />
               <path d="M3 11V9a4 4 0 0 1 4-4h14" />
-              <polyline points="7 23 3 19 7 15" />
+              <polyline points="7 22 3 18 7 14" />
               <path d="M21 13v2a4 4 0 0 1-4 4H3" />
             </svg>
             <span class="ctrl-sub" id="loopModeLabel">Tắt lặp</span>
           </button>
 
           <button type="button" class="ctrl-btn" id="rewindBtn" title="Tua lại 5 giây" aria-label="Tua lại 5 giây">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
               <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
               <path d="M3 3v5h5" />
             </svg>
-            <span class="ctrl-sub">-5s</span>
+            <span class="ctrl-sub">−5s</span>
           </button>
 
-          <button type="button" class="ctrl-btn" id="prevSentenceBtn" title="Câu trước" aria-label="Câu trước">
+          <button type="button" class="ctrl-btn icon-only" id="prevSentenceBtn" title="Câu trước" aria-label="Câu trước">
             <svg viewBox="0 0 24 24" fill="currentColor">
               <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z" />
             </svg>
@@ -170,68 +158,64 @@
 
           <button type="button" class="play-btn" id="playPauseBtn" aria-label="Phát / Tạm dừng">
             <svg class="play-icon" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M8 5.14v14l11-7-11-7z" />
+              <path d="M8.5 5.5v13l10.5-6.5-10.5-6.5z" />
             </svg>
             <svg class="pause-icon" viewBox="0 0 24 24" fill="currentColor">
-              <rect x="6" y="4" width="4" height="16" rx="1" />
-              <rect x="14" y="4" width="4" height="16" rx="1" />
+              <rect x="6.5" y="5" width="3.8" height="14" rx="1" />
+              <rect x="13.7" y="5" width="3.8" height="14" rx="1" />
             </svg>
           </button>
 
-          <button type="button" class="ctrl-btn" id="nextSentenceBtn" title="Câu sau" aria-label="Câu sau">
+          <button type="button" class="ctrl-btn icon-only" id="nextSentenceBtn" title="Câu sau" aria-label="Câu sau">
             <svg viewBox="0 0 24 24" fill="currentColor">
               <path d="M16 6h2v12h-2zM6 18l8.5-6L6 6v12z" />
             </svg>
           </button>
 
           <button type="button" class="ctrl-btn" id="forwardBtn" title="Tua tới 5 giây" aria-label="Tua tới 5 giây">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
               <path d="M21 12a9 9 0 1 1-3-6.7L21 8" />
               <path d="M21 3v5h-5" />
             </svg>
             <span class="ctrl-sub">+5s</span>
           </button>
 
-          <button type="button" class="ctrl-btn small" id="autoScrollBtn" title="Tự cuộn theo câu đang đọc" aria-pressed="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <button type="button" class="ctrl-btn" id="autoScrollBtn" title="Tự cuộn theo câu đang đọc" aria-pressed="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
               <path d="M12 5v14" />
-              <polyline points="19 12 12 19 5 12" />
+              <polyline points="18 13 12 19 6 13" />
             </svg>
             <span class="ctrl-sub">Tự cuộn</span>
           </button>
         </div>
 
-        <!-- Speed Control Strip -->
+        <!-- Quiet Minimal Speed Strip -->
         <div class="speed-row">
-          <div class="speed-label-group">
-            <span class="speed-title">Tốc độ</span>
-            <strong class="speed-badge" id="speedValueBadge">1.00x</strong>
-          </div>
+          <span class="speed-badge" id="speedValueBadge">1.00×</span>
           <div class="speed-presets" id="speedPresets" role="group" aria-label="Chọn tốc độ đọc">
-            <button type="button" class="speed-pill" data-rate="0.6">0.6x</button>
-            <button type="button" class="speed-pill" data-rate="0.75">0.75x</button>
-            <button type="button" class="speed-pill" data-rate="0.85">0.85x</button>
-            <button type="button" class="speed-pill active" data-rate="1">1.0x</button>
-            <button type="button" class="speed-pill" data-rate="1.15">1.15x</button>
-            <button type="button" class="speed-pill" data-rate="1.25">1.25x</button>
-            <button type="button" class="speed-pill" data-rate="1.5">1.5x</button>
+            <button type="button" class="speed-pill" data-rate="0.7">0.7×</button>
+            <button type="button" class="speed-pill" data-rate="0.85">0.85×</button>
+            <button type="button" class="speed-pill active" data-rate="1">1.0×</button>
+            <button type="button" class="speed-pill" data-rate="1.15">1.15×</button>
+            <button type="button" class="speed-pill" data-rate="1.3">1.3×</button>
+            <button type="button" class="speed-pill" data-rate="1.5">1.5×</button>
           </div>
           <div class="speed-stepper">
-            <button type="button" class="step-btn" id="speedDownBtn" aria-label="Giảm tốc độ 0.05x">−</button>
-            <button type="button" class="step-btn" id="speedUpBtn" aria-label="Tăng tốc độ 0.05x">+</button>
+            <button type="button" class="step-btn" id="speedDownBtn" aria-label="Giảm tốc độ 0.05×">−</button>
+            <button type="button" class="step-btn" id="speedUpBtn" aria-label="Tăng tốc độ 0.05×">+</button>
           </div>
         </div>
       </div>
     </footer>
   </div>
 
-  <!-- Topic List Modal / Bottom Sheet -->
+  <!-- Topic Drawer -->
   <div class="sheet-backdrop" id="sheetBackdrop" hidden></div>
   <aside class="topic-sheet" id="topicSheet" aria-label="Danh sách 10 chủ đề" hidden>
     <div class="sheet-header">
-      <h3>Danh sách 10 chủ đề Speaking</h3>
+      <h3>Mục lục · 10 Chủ đề</h3>
       <button type="button" class="icon-btn" id="closeSheetBtn" aria-label="Đóng">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
           <line x1="18" y1="6" x2="6" y2="18" />
           <line x1="6" y1="6" x2="18" y2="18" />
         </svg>

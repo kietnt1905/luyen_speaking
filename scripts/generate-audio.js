@@ -1,18 +1,24 @@
 const fs = require("fs");
 const path = require("path");
-const { MsEdgeTTS, OUTPUT_FORMAT } = require("msedge-tts");
+const { MsEdgeTTS, OUTPUT_FORMAT, ProsodyOptions } = require("msedge-tts");
 
 const ROOT = path.resolve(__dirname, "..");
 const SOURCE_PATH = path.join(__dirname, "topics-source.json");
 const AUDIO_DIR = path.join(ROOT, "audio");
 const DATA_DIR = path.join(ROOT, "data");
 
+// Top Gen-2 Multilingual HD voices — warm, expressive, natural rhythm & clear stress
 const VOICES = [
-  { id: "us", label: "US Male (Andrew)", shortName: "en-US-AndrewNeural" },
-  { id: "uk", label: "UK Female (Sonia)", shortName: "en-GB-SoniaNeural" },
+  { id: "andrew", label: "Nam · Andrew", shortName: "en-US-AndrewMultilingualNeural", rate: "-14%" },
+  { id: "ava", label: "Nữ · Ava", shortName: "en-US-AvaMultilingualNeural", rate: "-14%" },
 ];
 
-// Split a segment's HTML into sentences, and each sentence into word tokens while preserving <strong> tags
+function normalizeWord(str) {
+  return String(str || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "");
+}
+
 function parseSegmentHtml(html) {
   const rawSentences = html.split(/(?<=[.!?])\s+/);
   const sentences = [];
@@ -35,10 +41,8 @@ function parseSegmentHtml(html) {
       strongOpen = false;
     }
 
-    // Tokenize into words preserving <strong> styling per word
     const tokens = [];
     let inBold = false;
-    // Split into tags vs text chunks
     const pieces = chunk.split(/(<\/?strong>)/g);
     let currentWordHtml = "";
     let currentWordPlain = "";
@@ -66,7 +70,6 @@ function parseSegmentHtml(html) {
       }
       if (!piece) continue;
 
-      // Split piece by whitespace while keeping separators
       const subParts = piece.split(/(\s+)/);
       for (const sp of subParts) {
         if (!sp) continue;
@@ -92,13 +95,6 @@ function parseSegmentHtml(html) {
   return sentences;
 }
 
-function normalizeWord(str) {
-  return String(str || "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]/g, "");
-}
-
-// Parse MPEG Layer III frames to extract pure audio frames and exact duration in seconds
 const BITRATES_V1_L3 = [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320, 0];
 const BITRATES_V2_L3 = [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160, 0];
 const SAMPLERATES = {
@@ -170,10 +166,13 @@ function makeSilentFrames(count) {
   };
 }
 
-async function synthesizeSegment(tts, text, retries = 3) {
+async function synthesizeSegment(tts, text, rate, retries = 3) {
   for (let attempt = 1; attempt <= retries; attempt++) {
+    const t0 = Date.now();
     try {
-      const { audioStream, metadataStream } = tts.toStream(text);
+      const prosody = new ProsodyOptions();
+      prosody.rate = rate;
+      const { audioStream, metadataStream } = tts.toStream(text, prosody);
       const chunks = [];
       const boundaries = [];
 
@@ -207,13 +206,13 @@ async function synthesizeSegment(tts, text, retries = 3) {
       if (raw.length < 200) throw new Error("Audio buffer too small");
       return { raw, boundaries };
     } catch (err) {
+      console.error(`    [attempt ${attempt} failed after ${((Date.now() - t0) / 1000).toFixed(1)}s]: ${err.message}`);
       if (attempt === retries) throw err;
       await new Promise((r) => setTimeout(r, 800 * attempt));
     }
   }
 }
 
-// Align Edge TTS WordBoundary items to our display word tokens
 function alignBoundariesToTokens(tokens, boundaries, baseOffset, segDuration) {
   let bIdx = 0;
   let mismatches = 0;
@@ -222,7 +221,6 @@ function alignBoundariesToTokens(tokens, boundaries, baseOffset, segDuration) {
     const tok = tokens[tIdx];
     const target = tok.clean;
 
-    // Skip empty/punctuation-only boundary items
     while (bIdx < boundaries.length && !boundaries[bIdx].clean) {
       bIdx++;
     }
@@ -236,7 +234,6 @@ function alignBoundariesToTokens(tokens, boundaries, baseOffset, segDuration) {
       continue;
     }
 
-    // Handle split hyphenated/contraction words (e.g., "well-liked" -> "well" + "liked")
     let combined = "";
     let probe = bIdx;
     let firstB = null;
@@ -261,7 +258,6 @@ function alignBoundariesToTokens(tokens, boundaries, baseOffset, segDuration) {
       continue;
     }
 
-    // Look ahead slightly (up to 3 boundaries) in case TTS emitted an extra token
     let foundIdx = -1;
     for (let look = bIdx; look < Math.min(boundaries.length, bIdx + 4); look++) {
       if (boundaries[look].clean === target) {
@@ -283,7 +279,7 @@ function alignBoundariesToTokens(tokens, boundaries, baseOffset, segDuration) {
         bIdx < boundaries.length
           ? baseOffset + boundaries[bIdx].start
           : baseOffset + (tIdx / Math.max(1, tokens.length)) * segDuration;
-      const fallbackEnd = Math.min(baseOffset + segDuration, fallbackStart + 0.25);
+      const fallbackEnd = Math.min(baseOffset + segDuration, fallbackStart + 0.28);
       tok._timing = {
         start: Number(fallbackStart.toFixed(3)),
         end: Number(fallbackEnd.toFixed(3)),
@@ -294,9 +290,58 @@ function alignBoundariesToTokens(tokens, boundaries, baseOffset, segDuration) {
   return mismatches;
 }
 
+async function synthesizeCleanSegment(voice, text, retries = 4) {
+  const cleanText = text
+    .replace(/\s*—\s*/g, ", ")
+    .replace(/\.{2,}/g, "...")
+    .trim();
+
+  for (let attempt = 1; attempt <= retries; attempt++) {
+    const t0 = Date.now();
+    const tts = new MsEdgeTTS({ connectionTimeoutMs: 10000, synthesisTimeoutMs: 18000 });
+    try {
+      await tts.setMetadata(voice.shortName, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3, {
+        wordBoundaryEnabled: true,
+      });
+      const res = await synthesizeSegment(tts, cleanText, voice.rate, 1);
+      return res;
+    } catch (err) {
+      console.error(
+        `  [${voice.id}] seg attempt ${attempt} failed (${((Date.now() - t0) / 1000).toFixed(1)}s): ${err.message}`
+      );
+      if (attempt === retries) throw err;
+      await new Promise((r) => setTimeout(r, 900 * attempt));
+    } finally {
+      tts.close();
+    }
+  }
+}
+
+async function runWithConcurrency(items, limit, worker) {
+  let idx = 0;
+  async function next() {
+    while (idx < items.length) {
+      const cur = idx++;
+      await worker(items[cur]);
+    }
+  }
+  const runners = [];
+  for (let i = 0; i < Math.min(limit, items.length); i++) {
+    runners.push(next());
+  }
+  await Promise.all(runners);
+}
+
 async function main() {
   const sourceTopics = JSON.parse(fs.readFileSync(SOURCE_PATH, "utf8"));
   fs.mkdirSync(DATA_DIR, { recursive: true });
+
+  for (const oldDir of ["us", "uk"]) {
+    const p = path.join(AUDIO_DIR, oldDir);
+    if (fs.existsSync(p)) {
+      fs.rmSync(p, { recursive: true, force: true });
+    }
+  }
 
   const topics = sourceTopics.map((topic) => {
     let sentenceIndex = 0;
@@ -324,7 +369,8 @@ async function main() {
         index: segIdx,
         type: seg.type,
         label: seg.label || null,
-        fullText: seg.text,
+        spokenText: seg.spoken || seg.text,
+        vi: seg.vi || "",
         sentences,
       };
     });
@@ -333,32 +379,28 @@ async function main() {
       id: topic.id,
       shortTitle: topic.shortTitle,
       title: topic.title,
+      titleVi: topic.titleVi || "",
       audio: {},
       duration: {},
       segments,
     };
   });
 
-  const blockPause = makeSilentFrames(18); // ~0.43s pause between intro / points / conclusion
+  const blockPause = makeSilentFrames(30); // ~0.72s warm breath pause between major sections
   let totalMismatches = 0;
 
   for (const voice of VOICES) {
-    console.log(`\n=== Generating word-synced voice: ${voice.label} (${voice.shortName}) ===`);
+    console.log(`\n=== Generating expressive voice: ${voice.label} (${voice.shortName}, rate ${voice.rate}) ===`);
     const voiceDir = path.join(AUDIO_DIR, voice.id);
     fs.mkdirSync(voiceDir, { recursive: true });
 
-    const tts = new MsEdgeTTS();
-    await tts.setMetadata(voice.shortName, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3, {
-      wordBoundaryEnabled: true,
-    });
-
-    for (const topic of topics) {
+    await runWithConcurrency(topics, 2, async (topic) => {
       const buffers = [];
       let cursor = 0;
 
       for (let sIdx = 0; sIdx < topic.segments.length; sIdx++) {
         const seg = topic.segments[sIdx];
-        const { raw, boundaries } = await synthesizeSegment(tts, seg.fullText);
+        const { raw, boundaries } = await synthesizeCleanSegment(voice, seg.spokenText, 4);
         const parsed = parseMp3Frames(raw);
 
         const segWords = seg.sentences.flatMap((s) => s.words);
@@ -370,7 +412,6 @@ async function main() {
           delete w._timing;
         }
 
-        // Derive exact sentence timings from first and last word of each sentence
         for (const sent of seg.sentences) {
           if (sent.words.length > 0) {
             const first = sent.words[0].timings[voice.id];
@@ -394,22 +435,21 @@ async function main() {
       topic.audio[voice.id] = `audio/${voice.id}/${fileName}`;
       topic.duration[voice.id] = Number(cursor.toFixed(2));
       console.log(`  Topic ${topic.id} (${topic.shortTitle}): ${cursor.toFixed(1)}s`);
-    }
-
-    tts.close();
+    });
   }
 
-  // Strip helper fields (`clean`, `fullText`) to keep data/topics.js compact
   const cleanTopics = topics.map((t) => ({
     id: t.id,
     shortTitle: t.shortTitle,
     title: t.title,
+    titleVi: t.titleVi,
     audio: t.audio,
     duration: t.duration,
     segments: t.segments.map((seg) => ({
       index: seg.index,
       type: seg.type,
       label: seg.label,
+      vi: seg.vi,
       sentences: seg.sentences.map((sent) => ({
         index: sent.index,
         text: sent.text,
@@ -418,8 +458,8 @@ async function main() {
           index: w.index,
           html: w.html,
           t: {
-            us: [w.timings.us.start, w.timings.us.end],
-            uk: [w.timings.uk.start, w.timings.uk.end],
+            andrew: [w.timings.andrew.start, w.timings.andrew.end],
+            ava: [w.timings.ava.start, w.timings.ava.end],
           },
         })),
       })),
