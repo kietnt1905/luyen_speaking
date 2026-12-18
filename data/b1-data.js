@@ -320,6 +320,7 @@
       answers: [
         "It is Susan who is wearing a blue T-shirt.",
         "It's Susan who is wearing a blue T-shirt.",
+        "The girl in the blue T-shirt is Susan.",
       ],
       note: "Câu chẻ nhấn mạnh (Cleft sentence): It is + [người] + who + ...",
     },
