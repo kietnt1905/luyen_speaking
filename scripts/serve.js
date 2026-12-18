@@ -13,6 +13,7 @@ const MIME = {
   ".mp3": "audio/mpeg",
   ".svg": "image/svg+xml",
   ".png": "image/png",
+  ".webp": "image/webp",
   ".ico": "image/x-icon",
 };
 

@@ -910,6 +910,8 @@
   sheetBackdrop.addEventListener("click", closeSheet);
 
   window.addEventListener("keydown", (e) => {
+    const speakingView = document.getElementById("view-speaking");
+    if (speakingView && speakingView.hidden) return;
     if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
     if (e.code === "Space") {
       e.preventDefault();
@@ -928,6 +930,11 @@
       closeSheet();
     }
   });
+
+  // Expose clean pause hook when switching away from Speaking tab
+  window.SPEAKING_CONTROLLER = {
+    pause: () => audio.pause(),
+  };
 
   // Initial Render
   applyTheme();
